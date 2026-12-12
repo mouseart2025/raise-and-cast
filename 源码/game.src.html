@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>举手施法 · 游戏</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+QingKe+HuangYou&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+  html, body { margin: 0; height: 100%; background: #07091a; overflow: hidden; color: #eef0ff;
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  .display { font-family: "ZCOOL QingKe HuangYou", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .ov { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 24px; text-align: center; background: radial-gradient(ellipse at 50% 40%, rgba(11,15,42,.55), rgba(7,9,26,.92)); }
+  .ov[hidden] { display: none; }
+  .title { font-size: clamp(56px, 10vw, 112px); line-height: 1; color: #f3d230;
+    text-shadow: 0 6px 0 #6b4a00, 0 0 40px rgba(243,210,48,.45); }
+  .sub { font-size: clamp(16px, 2.2vw, 24px); color: rgba(238,240,255,.88); }
+  .tips { list-style: none; margin: 6px 0 2px; padding: 12px 22px; border-radius: 16px; text-align: left; font-size: 16px; line-height: 1.9;
+    background: rgba(10,12,30,.62); border: 1px solid rgba(255,255,255,.12); }
+  .tips span { color: rgba(238,240,255,.86); }
+  .btn { font-family: inherit; font-size: 24px; padding: 12px 44px; border-radius: 999px; border: 0; cursor: pointer;
+    background: #f3d230; color: #1a1500; box-shadow: 0 6px 0 #8a6a00, 0 10px 30px rgba(243,210,48,.35); }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #8a6a00; }
+  .btn.ghost { background: rgba(255,255,255,.1); color: #eef0ff; box-shadow: none; border: 1px solid rgba(255,255,255,.28);
+    font-size: 17px; padding: 10px 22px; }
+  .btn.ghost:active { transform: translateY(2px); }
+  .tiny { font-size: 13px; color: rgba(238,240,255,.5); }
+  .tiny span { color: rgba(238,240,255,.5); }
+
+  /* 施法者卡 */
+  .card { width: min(460px, 92vw); padding: 26px 28px 22px; border-radius: 24px; text-align: center;
+    background: linear-gradient(180deg, rgba(28,33,80,.96), rgba(14,17,44,.98)); border: 1px solid rgba(243,210,48,.45);
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 0 60px rgba(243,210,48,.08); }
+  .eyebrow { font-size: 15px; letter-spacing: .2em; color: rgba(238,240,255,.6); }
+  .ctitle { font-size: clamp(40px, 6vw, 56px); line-height: 1.1; color: #f3d230; margin: 4px 0 2px; text-shadow: 0 4px 0 #6b4a00; }
+  .csub { font-size: 17px; color: rgba(238,240,255,.8); margin-bottom: 14px; }
+  .csub span { color: rgba(238,240,255,.8); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid div { padding: 10px 6px; border-radius: 14px; background: rgba(255,255,255,.06); display: flex; flex-direction: column; gap: 2px; }
+  .num { font-family: "ZCOOL QingKe HuangYou", "PingFang SC", sans-serif; font-size: 30px; color: #fff; line-height: 1.1; }
+  .lab { font-size: 13px; color: rgba(238,240,255,.62); }
+  .nick { margin: 14px 0 2px; }
+  .nick input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; text-align: center; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.3); color: #fff; outline: none; -webkit-user-select: text; user-select: text; }
+  .nick input:focus { border-color: #f3d230; }
+  .acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+  .msg { margin-top: 10px; font-size: 14px; color: rgba(238,240,255,.6); min-height: 20px; }
+  .msg span { color: rgba(238,240,255,.6); }
+
+  /* 设置面板（工作人员） */
+  .floats { position: fixed; left: 14px; bottom: 14px; z-index: 6; display: flex; gap: 8px; }
+  .fbtn { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25);
+    background: rgba(10,12,30,.7); color: #eef0ff; cursor: pointer; }
+  .fbtn span { color: #eef0ff; }
+  .tech { position: fixed; right: 14px; bottom: 58px; z-index: 7; width: min(360px, 94vw); max-height: calc(100vh - 80px); overflow: auto;
+    padding: 12px 14px 14px; border-radius: 14px; background: rgba(10,12,30,.94); border: 1px solid rgba(255,255,255,.14);
+    font-size: 13px; color: #eef0ff; -webkit-user-select: text; user-select: text; }
+  .tech[hidden] { display: none; }
+  .tech-h { display: flex; justify-content: space-between; align-items: center; font-size: 15px; margin-bottom: 6px; }
+  .tech-h span { color: #eef0ff; }
+  .tech-h button { font: inherit; background: none; border: 0; color: #eef0ff; font-size: 20px; cursor: pointer; }
+  .box { margin-top: 8px; padding: 8px; border-radius: 10px; background: rgba(255,255,255,.05); }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .row span { color: #eef0ff; }
+  .row input[type=text], .row input[type=number] { flex: 1; min-width: 90px; font: inherit; padding: 5px 8px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.3); color: #fff; }
+  .tbtn { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.08); color: #eef0ff; cursor: pointer; }
+  select { font: inherit; padding: 5px 8px; border-radius: 8px; background: rgba(0,0,0,.3); color: #fff; border: 1px solid rgba(255,255,255,.2); }
+  .st { color: rgba(238,240,255,.75); }
+  .raw { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,.15); color: rgba(238,240,255,.6); }
+  .raw pre { margin: 4px 0 0; padding: 8px; white-space: pre-wrap; word-break: break-all; font-size: 12px; color: #f3d230;
+    background: #0b0e24; border-radius: 8px; min-height: 34px; max-height: 190px; overflow: auto; user-select: text; }
+  .raw-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .raw-h .tbtn { font-size: 12px; padding: 3px 8px; }
+  .raw pre b { color: #8fd3ff; font-weight: 600; }
+  .hint { color: rgba(238,240,255,.5); font-size: 12px; margin-top: 6px; }
+  .hint span { color: rgba(238,240,255,.5); }
+
+  .rotate-tip { display: none; position: fixed; left: 0; right: 0; top: 0; z-index: 6; padding: 8px; font-size: 13px; text-align: center;
+    color: #1a1500; background: #f3d230; }
+  .rotate-tip span { color: #1a1500; }
+  @media (orientation: portrait) and (max-width: 760px) { .rotate-tip { display: block; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="rotate-tip"><span>横屏或用电脑打开，画面更大</span></div>
+
+<!-- ===== 视图：开始页 ===== -->
+<div class="ov" id="ovStart">
+  <div class="title display">举手施法</div>
+  <div class="sub">比出你的手势，法师就会施法</div>
+  <ul class="tips">
+    <li><span>举手并保持 ＝ 蓄力，推掌 ＝ 释放</span></li>
+    <li><span>蓄得越久威力越大，但蓄过头会炸自己</span></li>
+    <li><span>握拳能挡住攻击，握紧不放还能召唤陨星</span></li>
+  </ul>
+  <button class="btn display" id="btnStart">开始</button>
+  <div class="tiny"><span>v0.4 · 没接板子时：按住空格蓄力、松开释放、按住 B 格挡 · 左下角「设置」或按 T 可接入板子</span></div>
+</div>
+
+<!-- ===== 视图：施法者卡 ===== -->
+<div class="ov" id="ovOver" hidden>
+  <div class="card">
+    <div class="eyebrow" id="rEyebrow">你撑到了</div>
+    <div class="ctitle display" id="rTitle">见习法师</div>
+    <div class="csub"><span id="rWave">第 1 波</span></div>
+    <div class="grid">
+      <div><span class="num" id="rCombo">0</span><span class="lab">最高连击</span></div>
+      <div><span class="num" id="rBlocks">0</span><span class="lab">大招次数</span></div>
+      <div><span class="num" id="rCrits">0</span><span class="lab">暴击次数</span></div>
+      <div><span class="num" id="rRate">—</span><span class="lab">它认出你的时间</span></div>
+    </div>
+    <div class="nick"><input id="nick" maxlength="8" placeholder="写下你的昵称（只存在这台电脑）" /></div>
+    <div class="acts">
+      <button class="btn" id="btnAgain">再来一局</button>
+      <button class="btn ghost" id="btnSave">保存卡片</button>
+      <button class="btn ghost" id="btnNew">换人</button>
+    </div>
+    <div class="msg"><span id="rMsg"></span></div>
+  </div>
+</div>
+
+<div class="floats">
+  <button class="fbtn" id="btnMute"><span>声音：开</span></button>
+  <button class="fbtn" id="btnTech"><span>设置</span></button>
+</div>
+
+<!-- ===== 视图：设置（工作人员接板子用） ===== -->
+<div class="tech" id="tech" hidden>
+  <div class="tech-h"><span>设置</span><button id="techClose" aria-label="关闭">×</button></div>
+  <div class="box">
+    <div class="row">
+      <span>输入来源</span>
+      <label><input type="radio" name="src" value="sim" checked /> 试玩（键盘）</label>
+      <label><input type="radio" name="src" value="serial" /> USB 串口</label>
+      <label><input type="radio" name="src" value="ws" /> WebSocket</label>
+    </div>
+    <div class="hint"><span>试玩：按住空格或画面＝比出手势；按 1 / 2 / 3 强制「认出 / 犹豫 / 没认出」，按 0 取消。</span></div>
+  </div>
+  <div class="box" id="boxSerial" hidden>
+    <div class="row">
+      <button class="tbtn" id="btnSerial">连接板子</button>
+      <span>波特率</span>
+      <select id="baud"><option selected>115200</option><option>921600</option><option>2000000</option></select>
+    </div>
+    <div class="st" id="serialSt">未连接</div>
+  </div>
+  <div class="box" id="boxWs" hidden>
+    <input type="text" id="wsUrl" value="ws://192.168.1.100:81" style="width:100%;box-sizing:border-box;font:inherit;padding:5px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff" />
+    <div class="row"><button class="tbtn" id="btnWs">连接</button><span class="st" id="wsSt">未连接</span></div>
+  </div>
+  <div class="box">
+    <div class="row"><span>举手＝蓄力 · 类别名</span><input type="text" id="clsCharge" value="charge" placeholder="类别名或序号，如 charge 或 0" /></div>
+    <div class="row"><span>推掌＝释放 · 类别名</span><input type="text" id="clsRelease" value="release" placeholder="类别名或序号" /></div>
+    <div class="row"><span>握拳＝护盾和大招 · 类别名</span><input type="text" id="clsBlock" value="block" placeholder="类别名或序号" /></div>
+    <div class="row"><span>背景类（可留空）</span><input type="text" id="bgc" placeholder="类别名或序号" /></div>
+    <div class="row"><span>犹豫线</span><input type="number" id="weak" value="0.55" step="0.05" min="0" max="1" style="width:90px" /></div>
+    <div class="row"><span>推掌算数的最低把握</span><input type="number" id="relLine" value="0.45" step="0.05" min="0" max="1" style="width:90px" /></div>
+    <div class="hint"><span>举手：把握不低于犹豫线算「认出」，低于它算「犹豫」。推掌：把握达到「最低把握」就施放。</span></div>
+    <div class="row"><label><input type="checkbox" id="skipTut" /> 跳过头 30 秒引导</label></div>
+  </div>
+  <div class="raw"><div class="raw-h"><span>最近收到的数据（接上板子后在这里看格式）</span><button class="tbtn" id="btnCopyLog">复制日志</button></div><pre id="raw">—</pre></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ===== 常量 ===== */
+  const W = 1280, H = 720, GROUND = 588, MAGE_X = 250, MAGE_H = 240;
+  const OVERLOAD = 2.8; // 蓄到这个秒数会过载（板子每秒只给两帧左右，放得比原定的 2.5 秒宽松些）
+  const ULT_CHG = 1.2; // 握紧拳头保持这么久，放出陨星大招
+  const ULT_CD = 18;   // 大招用完要等这么久
+  const CIRCLE = { x: 645, y: GROUND + 4, rx: 178, ry: 46 };
+  const GOLD = '#f3d230', SILVER = '#c9ccd8', RED = '#ff5a4a', VIOLET = '#b48cff', BLUE = '#7ec8ff';
+  const FONT_D = '"ZCOOL QingKe HuangYou","PingFang SC","Microsoft YaHei",sans-serif';
+  const FONT_B = '"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+  // 法球在各姿势图里的位置（相对图片宽高的比例）
+  const ORB_POS = { idle: [0.12, 0.33], charge: [0.22, 0.25], release: [0.80, 0.52], hurt: [0.88, 0.33] };
+  // 节奏按「板子每秒认两帧、放一个法术要两三秒」来定：场上最多一两个对手，多数怪物一两个法术就能打倒
+  const ENEMY = {
+    gargoyle: { name: '小石像鬼', h: 160, r: 58, body: [0.45, 0.62], armored: false, ranged: false },
+    wraith:   { name: '影妖',     h: 180, r: 64, body: [0.35, 0.45], armored: false, ranged: true },
+    horned:   { name: '双角魔',   h: 210, r: 74, body: [0.50, 0.60], armored: true,  ranged: false },
+    boss:     { name: '暗影领主', h: 320, r: 100, body: [0.50, 0.52], armored: false, ranged: 'both' }
+  };
+  // seq: true 一个打完再来一个；gap: 每隔几秒来一个
+  const WAVES = [
+    { list: [['gargoyle', 3], ['gargoyle', 3]], seq: true },
+    { list: [['gargoyle', 3], ['wraith', 4], ['gargoyle', 3]], seq: true },
+    { list: [['horned', 6], ['gargoyle', 3], ['gargoyle', 3], ['wraith', 4]], gap: 7 },
+    { list: [['boss', 20]], seq: false }
+  ];
+  const SRC = {
+    bg: '__IMG_bg__',
+    mage_idle: '__IMG_mage_idle__', mage_charge: '__IMG_mage_charge__', mage_release: '__IMG_mage_release__', mage_hurt: '__IMG_mage_hurt__',
+    gargoyle: '__IMG_gargoyle__', wraith: '__IMG_wraith__', horned: '__IMG_horned__', boss: '__IMG_boss__'
+  };
+
+  /* ===== 状态 ===== */
+  const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+  const view = { scale: 1, ox: 0, oy: 0 };
+  const el = (id) => document.getElementById(id);
+  const S = {
+    mode: 'title', t: 0, wave: 1, hearts: 3, score: 0, combo: 0, comboMax: 0, comboPop: 0, level: 0,
+    rec: { state: 'none', score: 0, since: 9, cand: 'none', candN: 0, prev: 'none', raw: '', label: '' },
+    charging: false, chg: 0, chgWeak: 0, chgLost: 0, lastCastT: -9, hintT: 0, recover: 0, hurtT: 0, castAnim: 0, overloadT: 0, blockFlash: 0, ultChg: 0, ultCd: 0,
+    enemies: [], queue: [], seq: true, spawnGap: 0, nextSpawn: 0, shots: [], bolts: [], meteors: [], parts: [], texts: [], rings: [], smokes: [],
+    hitstop: 0, shake: 0, flash: 0, flashColor: '#fff', zoom: 1, circleRot: 0, circleA: 0.12, circleCol: GOLD,
+    banner: null, tut: 0, prompt: '', muted: false, stats: null, win: false
+  };
+  const input = { src: 'sim', port: null, ws: null, recent: '', log: [], logAck: 0, logPerf: 0, gotRes: false, lastMsgT: 0, lastResT: 0, lastMsgWall: 0, keyHeld: false, blockHeld: false, force: '', labels: [] };
+  // 排错日志：保留最近 30 行原始数据（带结果的行完整保留）和游戏对每一行的理解，一键复制给开发者看
+  function pushLog(line) {
+    input.log.push(String(line).slice(0, 900)); if (input.log.length > 30) input.log.splice(0, input.log.length - 30);
+    el('raw').textContent = input.log.join('\n');
+    el('raw').scrollTop = el('raw').scrollHeight;
+  }
+  el('btnCopyLog').addEventListener('click', async () => {
+    const txt = input.log.length ? input.log.join('\n') : '（还没有收到数据）';
+    try { await navigator.clipboard.writeText(txt); el('btnCopyLog').textContent = '已复制'; }
+    catch (e) { const rg = document.createRange(); rg.selectNodeContents(el('raw')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); el('btnCopyLog').textContent = '已选中，按 ⌘C'; }
+    setTimeout(() => { el('btnCopyLog').textContent = '复制日志'; }, 1500);
+  });
+  const fireflies = [];
+  for (let i = 0; i < 26; i++) fireflies.push({ x: 60 + Math.random() * 1160, y: GROUND - 20 - Math.random() * 160, ph: Math.random() * 6, sp: 0.4 + Math.random() * 0.8, r: 1.5 + Math.random() * 1.5 });
+
+  /* ===== 资源 ===== */
+  const IMG = {};
+  Object.entries(SRC).forEach(([k, src]) => { const im = new Image(); im.onload = () => { IMG[k] = im; }; im.src = src; });
+
+  /* ===== 小工具 ===== */
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function roundRect(g, x, y, w, h, r, fill, stroke) {
+    r = Math.min(r, h / 2, w / 2);
+    g.beginPath(); g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); }
+  }
+  function ell(g, x, y, rx, ry, fill) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); }
+  function heart(g, x, y, s, fill) {
+    g.beginPath(); g.moveTo(x, y + s * 0.9);
+    g.bezierCurveTo(x - s * 1.15, y + s * 0.1, x - s * 0.75, y - s * 0.85, x, y - s * 0.25);
+    g.bezierCurveTo(x + s * 0.75, y - s * 0.85, x + s * 1.15, y + s * 0.1, x, y + s * 0.9);
+    g.closePath(); g.fillStyle = fill; g.fill();
+  }
+  function star(g, x, y, r, fill, rot) {
+    g.beginPath();
+    for (let i = 0; i < 10; i++) { const a = (rot || 0) - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    g.closePath(); g.fillStyle = fill; g.fill();
+  }
+  function text(x, y, str, color, size) { S.texts.push({ x, y, text: str, color, t: 0, life: 1.1, size: size || 28, vy: -54 }); }
+  function burst(x, y, rgb, n, power, grav) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = (power || 260) * (0.35 + Math.random());
+      S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.45 + Math.random() * 0.3, max: 0.75, r: 2 + Math.random() * 3.5, c: rgb, grav: grav === undefined ? 420 : grav, seek: null });
+    }
+  }
+  function ring(x, y, max, color, life) { S.rings.push({ x, y, r: 8, max, t: 0, life: life || 0.42, c: color }); }
+  function smoke(x, y, n) { for (let i = 0; i < n; i++) S.smokes.push({ x: x + (Math.random() - 0.5) * 30, y, vx: (Math.random() - 0.5) * 40, vy: -40 - Math.random() * 40, r: 8 + Math.random() * 10, t: 0, life: 0.9 + Math.random() * 0.4 }); }
+
+  /* ===== 音效 ===== */
+  let AC = null;
+  function sfx(name) {
+    if (S.muted) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      const t0 = AC.currentTime;
+      const tone = (f0, f1, dur, type, vol, delay) => {
+        const o = AC.createOscillator(), g = AC.createGain();
+        o.type = type; o.frequency.setValueAtTime(f0, t0 + delay);
+        o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t0 + delay + dur);
+        g.gain.setValueAtTime(vol, t0 + delay);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + dur);
+        o.connect(g); g.connect(AC.destination);
+        o.start(t0 + delay); o.stop(t0 + delay + dur + 0.03);
+      };
+      if (name === 'recognize') { tone(660, 990, 0.18, 'triangle', 0.12, 0); tone(990, 1480, 0.35, 'sine', 0.1, 0.12); }
+      else if (name === 'cast') { tone(520, 1180, 0.16, 'triangle', 0.14, 0); tone(1180, 1760, 0.22, 'sine', 0.07, 0.06); }
+      else if (name === 'castBig') { tone(380, 900, 0.22, 'sawtooth', 0.08, 0); tone(900, 1800, 0.3, 'triangle', 0.12, 0.05); }
+      else if (name === 'castWeak') { tone(300, 520, 0.22, 'sawtooth', 0.05, 0); }
+      else if (name === 'hit') { tone(220, 60, 0.18, 'square', 0.08, 0); tone(880, 1320, 0.1, 'sine', 0.08, 0); }
+      else if (name === 'crit') { tone(260, 50, 0.25, 'square', 0.1, 0); tone(1320, 2200, 0.25, 'sine', 0.1, 0.02); }
+      else if (name === 'clink') { tone(1200, 900, 0.1, 'square', 0.05, 0); }
+      else if (name === 'block') { tone(700, 1100, 0.14, 'triangle', 0.11, 0); tone(1400, 1800, 0.08, 'sine', 0.06, 0.02); }
+      else if (name === 'overload') { tone(500, 120, 0.4, 'sawtooth', 0.08, 0); tone(90, 40, 0.3, 'sine', 0.1, 0.25); }
+      else if (name === 'hurt') { tone(160, 60, 0.35, 'square', 0.1, 0); }
+      else if (name === 'miss') { tone(360, 180, 0.2, 'sine', 0.05, 0); }
+      else if (name === 'kill') { tone(660, 1320, 0.2, 'triangle', 0.1, 0); tone(990, 1980, 0.3, 'sine', 0.07, 0.1); }
+      else if (name === 'win') { [440, 554, 659, 880].forEach((f, i) => tone(f, f, 0.35, 'triangle', 0.1, i * 0.14)); }
+      else if (name === 'lose') { [392, 330, 262].forEach((f, i) => tone(f, f * 0.9, 0.4, 'triangle', 0.09, i * 0.2)); }
+      else if (name === 'start') { tone(440, 880, 0.25, 'triangle', 0.1, 0); }
+    } catch (e) { /* 没有声音也能玩 */ }
+  }
+
+  /* ===== 识别输入 ===== */
+  // 状态只有四种：none 没看到 / charge 举手 / weak 举手但犹豫 / block 握拳；「推掌」是动作，不进状态，直接触发释放
+  // confident：把握够高的状态第一帧就切换（板子每秒只给两帧，等第二帧要多等半秒）
+  function feed(state, score, confident) {
+    const r = S.rec;
+    if (state === r.cand) r.candN++; else { r.cand = state; r.candN = 1; }
+    if (state !== r.state && (r.candN >= 2 || confident)) { r.state = state; r.since = 0; }
+    r.score += (score - r.score) * 0.35;
+  }
+  function tryJson(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+  function pickJson(j) {
+    if (Array.isArray(j)) {
+      let best = null;
+      for (const it of j) { const r = pickJson(it); if (r && (!best || r.score > best.score)) best = r; }
+      return best;
+    }
+    if (j && typeof j === 'object') {
+      const lab = j.label ?? j.target ?? j.class ?? j.class_name ?? j.name ?? j.category;
+      if (lab !== undefined && lab !== null && typeof lab !== 'object') {
+        const sc = j.score ?? j.confidence ?? j.conf ?? j.prob;
+        return { label: String(lab), score: sc === undefined ? 1 : parseFloat(sc) };
+      }
+      for (const k of ['data', 'classes', 'boxes', 'results', 'predictions']) if (Array.isArray(j[k])) return pickJson(j[k]);
+    }
+    return null;
+  }
+  function parseRec(textStr) {
+    const t = textStr.trim();
+    const lines = t.split('\n');
+    for (const s of [t, lines[lines.length - 1]]) { const j = tryJson(s); if (j) { const r = pickJson(j); if (r) return r; } }
+    const last = (re) => { const m = [...t.matchAll(re)]; return m.length ? m[m.length - 1] : null; };
+    // SenseCraft AI 的格式：「Detect: charge confidence: 0.92」「Detect: __none__ confidence: 0.00」
+    const dm = last(/detect\s*[:：]\s*([a-z0-9_\-]+)[^\n]*?([0-9]*\.?[0-9]+)/gi);
+    if (dm) return { label: dm[1].trim(), score: parseFloat(dm[2]) };
+    const lab = last(/(?:target|label|class(?:_id|_name)?|category)\s*[:=]\s*(?:"([^"\n]*)"|'([^'\n]*)'|([^\s,;}\]\n]+))/gi);
+    const sc = last(/(?:score|conf(?:idence)?|prob(?:ability)?)\s*[:=]\s*([0-9]*\.?[0-9]+)/gi);
+    if (lab) return { label: (lab[1] ?? lab[2] ?? lab[3] ?? '').trim(), score: sc ? parseFloat(sc[1]) : 1 };
+    if (/no\s+(object|target|detection)|nothing|未检测/i.test(t)) return { label: '__none__', score: 0 };
+    return null;
+  }
+  function sameRef(label, ref) {
+    const l = String(label).trim().toLowerCase(), r = String(ref || '').trim().toLowerCase();
+    if (!r) return false;
+    if (l === r) return true;
+    return /^\d+$/.test(l) && /^\d+$/.test(r) && parseInt(l, 10) === parseInt(r, 10);
+  }
+  function mapRec(p) {
+    if (!p) return { state: 'none', score: 0, label: '' };
+    let sc = parseFloat(p.score); if (!(sc >= 0)) sc = 1; if (sc > 1.5) sc = sc / 100;
+    const lab = p.label;
+    if (/^__none__$/i.test(lab)) return { state: 'none', score: 0, label: '' };
+    if (sameRef(lab, el('bgc').value)) return { state: 'none', score: sc, label: String(lab) };
+    const weak = parseFloat(el('weak').value) || 0.7;
+    if (sameRef(lab, el('clsCharge').value)) return { state: sc >= weak ? 'charge' : sc >= 0.4 ? 'weak' : 'none', score: sc, label: String(lab) };
+    if (sameRef(lab, el('clsBlock').value)) return { state: sc >= 0.4 ? 'block' : 'none', score: sc, label: String(lab) };
+    if (sameRef(lab, el('clsRelease').value)) return { state: 'release', score: sc, label: String(lab) };
+    return { state: 'none', score: sc, label: String(lab) };
+  }
+  function onRaw(line, src) {
+    if (src !== input.src) return;
+    input.lastMsgT = S.t; input.lastMsgWall = performance.now();
+    const isJson = !!tryJson(line), isPerf = /^perf\s*:/.test(line);
+    // JSON 行只认 SSCMA 协议（INVOKE 结果）；纯文本行走通用解析；perf 日志之类没有识别信息的行不改状态
+    const p = isJson ? parseSscma(line) : parseRec(line);
+    // 日志：确认回执和 perf 行只留第一条，带识别结果的行全部保留
+    if (isPerf) { if (!input.logPerf) { input.logPerf = 1; pushLog('性能日志示例：' + line); } }
+    else if (isJson && !p) { if (!input.logAck && !/"name"\s*:\s*"NAME/.test(line)) { input.logAck = 1; pushLog('确认回执示例：' + line); } }
+    else if (line.length > 3) pushLog(line);
+    if (!p) return;
+    input.lastResT = S.t; input.gotRes = true;
+    let r;
+    if (p.all) {
+      // 板子会同时给出几个手势的分数。举手和推掌长得像，常常各占一半，
+      // 所以不看「谁是第一名」：按每个手势自己的分数判断，分不清就保持现状，不让法球被打断
+      const g = (id) => { let v = 0; for (const k in p.all) if (sameRef(k, el(id).value) && p.all[k] > v) v = p.all[k]; return v; };
+      const cC = g('clsCharge'), cR = g('clsRelease'), cB = g('clsBlock');
+      const weakLine = parseFloat(el('weak').value) || 0.55, relLine = parseFloat(el('relLine').value) || 0.45;
+      if (Math.max(cC, cR, cB) < 0.4) r = { state: 'none', score: 0, label: '', note: '没认出手势' };
+      else if (cB >= 0.45 && cB >= cC && cB >= cR) r = { state: 'block', score: cB, label: el('clsBlock').value, note: '握拳' };
+      else if (cR >= relLine && cR - cC >= 0.12) r = { state: 'release', score: cR, label: el('clsRelease').value, note: '推掌' };
+      else if (cC >= 0.4) r = { state: cC >= weakLine ? 'charge' : 'weak', score: cC, label: el('clsCharge').value, note: cC >= weakLine ? '举手' : '举手但犹豫' };
+      else r = { state: 'hold', score: cR, label: '', note: '推掌和举手分不清，保持现状' };
+    } else r = Object.assign(mapRec(p), { note: '' });
+    S.rec.label = r.label;
+    pushLog('  → 游戏读到：' + (r.note || (r.state === 'none' ? '没认出手势' : r.state)) + (r.label && r.state !== 'none' && r.state !== 'hold' ? '「' + r.label + '」' : '') + ' · 把握 ' + Math.round(r.score * 100) + '%');
+    if (r.state === 'hold') return;
+    // 推掌是一次性的动作：把握达到「推掌算数的最低把握」、并且明显高于举手，就施放
+    if (r.state === 'release') { castRelease(); feed('none', r.score, true); return; }
+    // 板子明确说「没看见手」时立刻松开（法球还会保留 0.8 秒），免得晚一帧就蓄过头
+    feed(r.state, r.score, r.state !== 'weak' && !(r.state === 'none' && r.label));
+  }
+  /* ===== SenseCraft AI 板子的协议（SSCMA）=====
+     发「AT+INVOKE=1,1,0」让板子推理一次，它先回一行确认（type 0），再回一行结果（type 1）：
+     {"type":1,"name":"INVOKE","code":0,"data":{"perf":[...],"classes":[[分数,类别序号],...]}}
+     类别序号对应「AT+NAME?」返回的模型名里括号内的顺序，比如 (charge, release, block) */
+  function parseSscma(s) {
+    const j = tryJson(s); if (!j || typeof j !== 'object') return null;
+    const n = String(j.name || '');
+    if (/^NAME/.test(n)) {
+      const raw = typeof j.data === 'string' ? j.data : (j.data && typeof j.data === 'object' ? JSON.stringify(j.data) : '');
+      const m = /\(([^()]*)\)/.exec(raw);
+      if (m) {
+        input.labels = m[1].split(',').map((x) => x.trim()).filter(Boolean);
+        // 这一条同时留给学员手册核对「板子里有哪几个手势」（手册只读，不写）
+        try { localStorage.setItem('jssf_labels', JSON.stringify({ t: Date.now(), labels: input.labels })); } catch (e) { /* 忽略 */ }
+      }
+      pushLog('板子的类别顺序（AT+NAME?）：' + (input.labels.length ? input.labels.join(', ') : raw.slice(0, 200)));
+      return null;
+    }
+    if (!/^INVOKE/.test(n) || !j.data || typeof j.data !== 'object') return null;
+    // 结果可能在 data 里，也可能在 data.models[i] 里；两处都找
+    const holders = [j.data].concat(Array.isArray(j.data.models) ? j.data.models : []);
+    const num = (v) => { const x = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? parseFloat(v) : NaN); return isFinite(x) ? x : NaN; };
+    let best = null, seen = false;
+    const consider = (sc, tg) => { if (!(sc >= 0)) return; seen = true; if (best === null || sc > best.sc) best = { sc, tg }; };
+    for (const h of holders) {
+      if (!h || typeof h !== 'object') continue;
+      if (Array.isArray(h.classes)) for (const c of h.classes) {
+        if (Array.isArray(c)) consider(num(c[0]), c.length > 1 ? c[1] : 0);
+        else if (c && typeof c === 'object') consider(num(c.score ?? c.confidence ?? c[0]), c.target ?? c.class ?? c.label ?? c.name ?? c[1]);
+      }
+      if (Array.isArray(h.boxes)) for (const b of h.boxes) if (Array.isArray(b)) consider(num(b[4]), b[5]);
+    }
+    // 不带结果的行：确认回执不改状态；结果事件里什么都没有＝没看见手
+    if (!seen) return Number(j.type) === 1 ? { label: '__none__', score: 0 } : null;
+    if (!best) return { label: '__none__', score: 0 };
+    // 没拿到类别顺序时，按设置里三个手势的填写顺序当序号（0 举手、1 推掌、2 握拳）
+    const fallback = [el('clsCharge').value, el('clsRelease').value, el('clsBlock').value];
+    const name = (tg) => String(input.labels[tg] ?? fallback[tg] ?? tg);
+    // all：这一帧里每个手势各自的分数（板子会同时给出几个类别的分数，不只给第一名）
+    const all = {};
+    for (const h of holders) {
+      if (!h || typeof h !== 'object' || !Array.isArray(h.classes)) continue;
+      for (const c of h.classes) {
+        if (!Array.isArray(c) || !(num(c[0]) >= 0)) continue;
+        const v = Math.min(1, num(c[0]) > 1.5 ? num(c[0]) / 100 : num(c[0])), k = name(c[1]);
+        if (!(all[k] >= v)) { all[k] = v; all[String(c[1])] = v; }
+      }
+    }
+    return { label: name(best.tg), score: best.sc > 1.5 ? best.sc / 100 : best.sc, all };
+  }
+  function tickInput(dt) {
+    S.rec.since += dt;
+    if (S.hintT > 0) S.hintT -= dt;
+    if (input.src === 'sim') {
+      if (input.blockHeld) feed('block', 0.9, true);
+      else if (input.keyHeld) {
+        const f = input.force || 'charge';
+        feed(f, f === 'charge' ? 0.9 + Math.sin(S.t * 7) * 0.05 : f === 'weak' ? 0.55 : 0.1, f !== 'weak');
+      } else feed('none', 0, false);
+    } else if (S.t - input.lastResT > 1.0 && S.rec.state !== 'none') feed('none', 0, false);
+  }
+
+  /* ===== 游戏流程 ===== */
+  function reset() {
+    Object.assign(S, {
+      mode: 'playing', t: 0, wave: 1, hearts: 3, score: 0, combo: 0, comboMax: 0, comboPop: 0,
+      charging: false, chg: 0, chgWeak: 0, chgLost: 0, lastCastT: -9, hintT: 0, recover: 0, hurtT: 0, castAnim: 0, overloadT: 0, blockFlash: 0, ultChg: 0, ultCd: 0,
+      enemies: [], queue: [], shots: [], bolts: [], meteors: [], parts: [], texts: [], rings: [], smokes: [],
+      hitstop: 0, shake: 0, flash: 0, zoom: 1, circleA: 0.12, circleCol: GOLD, banner: null,
+      tut: el('skipTut').checked ? 3 : 0, win: false
+    });
+    Object.assign(S.rec, { state: 'none', score: 0, since: 9, cand: 'none', candN: 0 });
+    S.stats = { casts: 0, hits: 0, crits: 0, blocks: 0, ults: 0, overloads: 0, misses: 0, weak: 0, seen: 0, ticks: 0 };
+    startWave(1);
+  }
+  function startWave(n) {
+    S.wave = n;
+    const spec = WAVES[n - 1];
+    S.queue = spec.list.map(([t, hp]) => ({ type: t, hp: hp + S.level }));
+    S.seq = spec.seq; S.spawnGap = spec.gap || 0; S.nextSpawn = S.t;
+    // 新的一波开始时补一颗心，别让学员带着一颗心硬撑
+    if (n > 1 && S.hearts < 3) { S.hearts++; text(MAGE_X, GROUND - 300, '回了一颗心', RED, 28); }
+    S.banner = { text: '第 ' + n + ' 波', sub: spec.list.map(([t]) => ENEMY[t].name).join('  ·  '), t: 1.6 };
+    sfx('start');
+  }
+  function spawn(q) {
+    const d = ENEMY[q.type];
+    const speed = d.ranged === true ? 130 : q.type === 'boss' ? 75 : q.type === 'horned' ? 62 : 84;
+    S.enemies.push({ type: q.type, name: d.name, h: d.h, r: d.r, body: d.body, armored: d.armored, ranged: d.ranged,
+      x: 1380 + Math.random() * 60, hp: q.hp, maxhp: q.hp, speed, st: 'walk', t: 0, walk: Math.random() * 3, flashT: 0,
+      weakT: 1.2 + Math.random() * 1.5, weakOn: false, lean: 0, lunge: 0, float: Math.random() * 6, cool: 0, dead: false, deadT: 0, hitDone: false, boltNext: false });
+  }
+  function orbPos(pose) {
+    const im = IMG['mage_' + pose];
+    const w = im ? im.width * MAGE_H / im.height : 200, f = ORB_POS[pose] || ORB_POS.idle;
+    return { x: MAGE_X - w / 2 + f[0] * w, y: GROUND - MAGE_H + f[1] * MAGE_H };
+  }
+  function magePose() {
+    if (S.hurtT > 0 || S.overloadT > 0) return 'hurt';
+    if (S.castAnim > 0.45) return 'release';
+    if (S.charging) return 'charge';
+    return 'idle';
+  }
+  // 推掌＝释放：有蓄力就放，没蓄力就提示一次
+  function castRelease() {
+    if (S.mode !== 'playing' || S.hurtT > 0 || S.overloadT > 0) return;
+    if (!S.charging || S.chg < 0.15) {
+      if (!S.charging && S.hintT <= 0 && S.t - S.lastCastT > 1.2) { S.hintT = 1.5; text(MAGE_X + 40, GROUND - 268, '先举手蓄力，再推掌', SILVER, 24); }
+      return;
+    }
+    S.charging = false; S.chgLost = 0;
+    release();
+  }
+  function release() {
+    const tier = S.chg < 0.6 ? 1 : S.chg < 1.4 ? 2 : 3;
+    const weak = S.chgWeak / Math.max(0.01, S.chg) > 0.5;
+    const dmg = weak ? Math.max(1, Math.round(tier * 0.6)) : tier;
+    const o = orbPos('release');
+    S.shots.push({ x: o.x, y: o.y, vx: 940, r: 10 + tier * 5, dmg, weak, tier, trail: [], t: 0, dead: false });
+    S.castAnim = 1; S.recover = 0.25; S.lastCastT = S.t; S.stats.casts++; if (weak) S.stats.weak++;
+    S.zoom = 1.035;
+    text(o.x + 10, o.y - 56, tier === 3 ? '大法术！' : tier === 2 ? '法术！' : '施法', weak ? SILVER : GOLD, 24 + tier * 4);
+    burst(o.x, o.y, weak ? '200,205,220' : '255,214,90', 10 + tier * 6, 240);
+    sfx(weak ? 'castWeak' : tier === 3 ? 'castBig' : 'cast');
+    S.chg = 0; S.chgWeak = 0;
+    if (S.tut === 1) S.tut = 2;
+  }
+  function overload() {
+    S.charging = false; S.chg = 0; S.chgWeak = 0; S.overloadT = 0.8; S.castAnim = 0;
+    S.stats.overloads++; S.combo = 0;
+    const o = orbPos('charge');
+    smoke(o.x, o.y, 10); ring(o.x, o.y, 110, SILVER); S.shake = 8; S.flash = 0.22; S.flashColor = '#ffffff';
+    text(MAGE_X + 40, GROUND - 268, '蓄过头了！', RED, 32); sfx('overload');
+  }
+  // 陨星大招：天上落下一片火流星，砸中场上所有怪物
+  function castUlt() {
+    S.ultChg = 0; S.ultCd = ULT_CD; S.stats.ults++;
+    S.flash = 0.45; S.flashColor = '#ffe9a8'; S.shake = 12; S.zoom = 1.06;
+    ring(MAGE_X, GROUND - 110, 520, VIOLET); ring(MAGE_X, GROUND - 110, 780, GOLD);
+    text(MAGE_X + 70, GROUND - 310, '陨星降临！', '#f6dcff', 44); sfx('castBig');
+    const alive = S.enemies.filter((e) => e.st !== 'dying');
+    alive.forEach((e, i) => S.meteors.push({ sx: e.x, e, decoy: false, t: -0.05 - i * 0.1, hit: false }));
+    for (let i = 0; i < 3; i++) S.meteors.push({ sx: 640 + Math.random() * 560, decoy: true, t: -0.2 - Math.random() * 0.35, hit: false });
+  }
+  // 举着手或握着拳都算在防：举手时怪物打过来也能挡，握拳是专门的格挡姿势
+  function blocking() { return (S.charging || S.rec.state === 'block') && S.recover <= 0 && S.hurtT <= 0; }
+  function doBlock(e) {
+    S.stats.blocks++; S.blockFlash = 0.45; S.chg = Math.min(OVERLOAD - 0.01, S.chg + 0.3);
+    if (S.chg > 0) { S.charging = true; S.chgLost = 0; }
+    S.score += 20; S.shake = 5;
+    ring(MAGE_X + 95, GROUND - 110, 150, BLUE); burst(MAGE_X + 110, GROUND - 110, '126,200,255', 14, 220, 0);
+    text(MAGE_X + 95, GROUND - 240, '格挡！', BLUE, 34); sfx('block');
+    if (S.tut === 2) S.tut = 3;
+    if (e) e.x = Math.min(e.x + 150, e.type === 'boss' ? 760 : 820);
+  }
+  function hurt() {
+    S.hearts--; S.hurtT = 0.5; S.flash = 0.5; S.flashColor = RED; S.shake = 14; S.combo = 0;
+    S.charging = false; S.chg = 0; S.chgWeak = 0;
+    text(MAGE_X, GROUND - 262, '被击中了', RED, 30); sfx('hurt');
+    if (S.tut === 2) S.tut = 3;
+    if (S.hearts <= 0) gameOver(false);
+  }
+  function resolveStrike(e) {
+    if (blocking()) doBlock(e); else hurt();
+  }
+  function fireBolt(e) {
+    S.bolts.push({ x: e.x - e.r * 0.6, y: GROUND - e.h * 0.55 - (e.ranged === true ? 30 : 0), vx: -540, r: 14, t: 0, dead: false });
+    sfx('castWeak');
+  }
+  function hitEnemy(e, s) {
+    if (e.armored && s.dmg < 2) {
+      text(e.x, GROUND - e.h - 60, '太轻了！蓄久一点', SILVER, 24); burst(s.x, s.y, '220,220,240', 10, 200); sfx('clink');
+      return;
+    }
+    let dmg = s.dmg; const crit = e.weakOn;
+    if (crit) { dmg *= 2; S.stats.crits++; }
+    e.hp -= dmg; e.flashT = 0.14; e.x += 10; S.stats.hits++;
+    S.combo++; S.comboMax = Math.max(S.comboMax, S.combo); S.comboPop = 1;
+    S.score += Math.round(dmg * 10 * (1 + Math.min(10, S.combo) * 0.1));
+    if (e.st === 'windup' || e.st === 'telegraph') { e.st = 'stagger'; e.t = 0; e.lean = 0; text(e.x, GROUND - e.h - 70, '打断！', GOLD, 28); }
+    const y = GROUND - e.h * 0.6;
+    S.hitstop = crit ? 0.09 : 0.06; S.shake = 4 + dmg * 2 + (crit ? 4 : 0);
+    burst(s.x, y, crit ? '255,214,90' : '255,180,90', 14 + dmg * 4, 320);
+    if (crit) ring(s.x, y, 150, GOLD);
+    text(s.x + 10, y - 50, (crit ? '暴击 -' : '-') + dmg, crit ? GOLD : '#fff', crit ? 40 : 30 + dmg * 2);
+    sfx(crit ? 'crit' : 'hit');
+    if (e.hp <= 0) kill(e);
+  }
+  function kill(e) {
+    e.st = 'dying'; e.deadT = 0; S.score += 100 * S.wave;
+    burst(e.x, GROUND - e.h * 0.5, '180,140,255', 30, 380, 60); ring(e.x, GROUND - e.h * 0.5, 170, VIOLET);
+    text(e.x, GROUND - e.h - 90, '击败！', GOLD, 40); sfx('kill');
+  }
+  function gameOver(win) {
+    S.mode = 'over'; S.win = win;
+    const st = S.stats, rate = st.ticks ? Math.round(st.seen / st.ticks * 100) : 0;
+    let title;
+    if (win) title = '暗影克星';
+    else if (st.overloads >= 2) title = '蓄过头了的';
+    else if (st.ults >= 2) title = '陨星法师';
+    else if (st.crits >= 3) title = '火球新星';
+    else if (S.comboMax >= 8) title = '连击高手';
+    else title = st.casts && st.weak / st.casts < 0.3 ? '手稳法师' : '见习法师';
+    // 这一局的结果留给学员手册看（手册只读这一条，不读别的）
+    try { localStorage.setItem('jssf_result', JSON.stringify({ t: Date.now(), title, wave: S.wave, score: S.score, win, ults: st.ults, crits: st.crits })); } catch (e) { /* 忽略 */ }
+    el('rEyebrow').textContent = win ? '你打穿了' : '你撑到了';
+    el('rTitle').textContent = title;
+    el('rWave').textContent = '第 ' + S.wave + ' 波' + (S.level ? ' · 难度 +' + S.level : '');
+    el('rCombo').textContent = S.comboMax;
+    el('rBlocks').textContent = st.ults;
+    el('rCrits').textContent = st.crits;
+    el('rRate').textContent = rate + '%';
+    el('rMsg').textContent = win ? '再来一局会难一点。' : st.overloads >= 2 ? '少蓄一点，2 秒左右放手最划算。'
+      : st.ults === 0 ? '握紧拳头不放，能召唤陨星砸中场上所有怪物（用完要等 18 秒）。' : '想拿「火球新星」？打亮起来的弱点。';
+    el('nick').value = localStorage.getItem('jssf_nick') || '';
+    el('ovOver').hidden = false;
+    sfx(win ? 'win' : 'lose');
+  }
+
+  /* ===== 更新 ===== */
+  function update(dt) {
+    S.t += dt;
+    tickInput(dt);
+    if (S.hitstop > 0) { S.hitstop -= dt; return; }
+
+    // 第一次被认出：整个工作坊的高光
+    if (S.tut === 0 && S.rec.state !== 'none') {
+      S.tut = 1;
+      S.banner = { text: '它认出你了！', sub: '举手＝蓄力 · 推掌＝释放 · 握拳＝护盾和大招', t: 2.2 };
+      const o = orbPos('charge');
+      burst(o.x, o.y, '255,214,90', 40, 420, 0); ring(o.x, o.y, 220, GOLD, 0.7); ring(MAGE_X, GROUND - 120, 260, GOLD, 0.9);
+      S.flash = 0.35; S.flashColor = GOLD; sfx('recognize');
+    }
+
+    // 蓄力：举手＝蓄力；看不到举手时先保留 0.8 秒（摄像头偶尔丢一帧），再不回来法球就散了
+    const rst = S.rec.state;
+    const holding = (rst === 'charge' || rst === 'weak') && S.hurtT <= 0 && S.overloadT <= 0;
+    if (holding) {
+      const weakLine = parseFloat(el('weak').value) || 0.7;
+      const speed = rst === 'charge' ? 1 + clamp((S.rec.score - weakLine) / Math.max(0.05, 1 - weakLine), 0, 1) * 0.2 : 0.6;
+      if (!S.charging) { S.charging = true; S.chg = 0; S.chgWeak = 0; }
+      S.chg += dt * speed; if (rst === 'weak') S.chgWeak += dt;
+      S.chgLost = 0;
+      if (S.chg >= OVERLOAD) overload();
+    } else if (S.charging) {
+      if (rst !== 'block') S.chgLost += dt;
+      if (S.chgLost > 0.8) {
+        S.charging = false; S.chg = 0; S.chgWeak = 0;
+        text(MAGE_X + 40, GROUND - 268, '法球散了', SILVER, 26); sfx('miss');
+      }
+    }
+    if (S.recover > 0) S.recover -= dt;
+    if (S.hurtT > 0) S.hurtT -= dt;
+    if (S.overloadT > 0) S.overloadT -= dt;
+    if (S.blockFlash > 0) S.blockFlash -= dt;
+    S.castAnim = Math.max(0, S.castAnim - dt * 2.2);
+    S.zoom += (1 - S.zoom) * Math.min(1, dt * 6);
+    S.comboPop = Math.max(0, S.comboPop - dt * 3);
+
+    if (S.mode !== 'playing') return;
+    S.stats.ticks++;
+    if (S.rec.state !== 'none') S.stats.seen++;
+
+    // 握拳：握着＝护盾；大招好了以后握紧不放 ULT_CHG 秒＝陨星大招，用完要等 ULT_CD 秒
+    if (S.ultCd > 0) S.ultCd = Math.max(0, S.ultCd - dt);
+    if (rst === 'block' && S.hurtT <= 0 && S.overloadT <= 0 && S.ultCd <= 0) {
+      S.ultChg += dt;
+      if (Math.random() < 0.9) {
+        const a = Math.random() * Math.PI * 2, d = 130 + Math.random() * 150;
+        S.parts.push({ x: MAGE_X + Math.cos(a) * d, y: GROUND - 190 + Math.sin(a) * d * 0.6, vx: 0, vy: 0, life: 0.5, max: 0.5, r: 2.5 + Math.random() * 3, c: Math.random() < 0.5 ? '180,140,255' : '255,214,90', grav: 0, seek: { x: MAGE_X, y: GROUND - 290 } });
+      }
+      if (S.ultChg >= ULT_CHG) castUlt();
+    } else if (S.ultChg > 0) S.ultChg = Math.max(0, S.ultChg - dt * 2.5); // 松开或漏了一帧：大招蓄力慢慢退掉，不用从头来
+
+    // 出怪：一个打完再来一个；或者每隔几秒来一个
+    if (S.tut >= 1 && S.queue.length) {
+      if (S.seq) { if (S.enemies.length === 0) spawn(S.queue.shift()); }
+      else if (S.t >= S.nextSpawn) { spawn(S.queue.shift()); S.nextSpawn = S.t + S.spawnGap; }
+    }
+
+    // 怪物
+    for (const e of S.enemies) updEnemy(e, dt);
+    S.enemies = S.enemies.filter((e) => !e.dead);
+    if (S.tut >= 1 && !S.enemies.length && !S.queue.length && S.hitstop <= 0) {
+      if (S.wave < WAVES.length) startWave(S.wave + 1); else gameOver(true);
+    }
+
+    // 法球
+    for (const s of S.shots) {
+      s.t += dt; s.x += s.vx * dt; if (s.weak) s.y += Math.sin(s.t * 18) * 36 * dt;
+      s.trail.push({ x: s.x, y: s.y }); if (s.trail.length > 9) s.trail.shift();
+      if (Math.random() < 0.6) S.parts.push({ x: s.x - 10, y: s.y, vx: -60 - Math.random() * 80, vy: (Math.random() - 0.5) * 60, life: 0.3, max: 0.3, r: 2 + Math.random() * 3, c: s.weak ? '200,205,220' : '255,214,90', grav: 0, seek: null });
+      for (const e of S.enemies) {
+        if (e.st === 'dying') continue;
+        if (Math.abs(s.x - e.x) < e.r * 0.8 && s.y > GROUND - e.h * 1.08 && s.y < GROUND + 12) { s.dead = true; hitEnemy(e, s); break; }
+      }
+      if (!s.dead && s.x > W + 60) { s.dead = true; S.stats.misses++; S.combo = 0; text(W - 120, GROUND - 220, '偏了', SILVER, 28); sfx('miss'); }
+    }
+    S.shots = S.shots.filter((s) => !s.dead);
+
+    // 暗球
+    for (const b of S.bolts) {
+      b.t += dt; b.x += b.vx * dt;
+      if (Math.random() < 0.5) S.parts.push({ x: b.x, y: b.y, vx: 40, vy: (Math.random() - 0.5) * 40, life: 0.3, max: 0.3, r: 2 + Math.random() * 2, c: '180,140,255', grav: 0, seek: null });
+      if (b.x <= MAGE_X + 100) {
+        b.dead = true; burst(b.x, b.y, '180,140,255', 16, 260);
+        if (blocking()) doBlock(null); else hurt();
+      }
+    }
+    S.bolts = S.bolts.filter((b) => !b.dead);
+
+    // 陨星：从天而降，砸中场上所有怪物（另有两三颗落在空地上，只为好看）
+    for (const m of S.meteors) {
+      m.t += dt; if (m.t < 0 || m.hit) continue;
+      if (m.t >= 0.45) {
+        m.hit = true;
+        const alive = !m.decoy && m.e && !m.e.dead && m.e.st !== 'dying';
+        const x = alive ? m.e.x : m.sx, y = alive ? GROUND - m.e.h * 0.3 : GROUND;
+        burst(x, y, '255,170,70', 26, 380); burst(x, y, '180,140,255', 12, 260); ring(x, y, 170, GOLD); ring(x, y, 90, VIOLET); smoke(x, y - 20, 4);
+        S.shake = Math.max(S.shake, 9); S.hitstop = Math.max(S.hitstop, 0.05);
+        if (alive) hitEnemy(m.e, { dmg: 8, weak: false, tier: 4, x, y });
+      }
+    }
+    S.meteors = S.meteors.filter((m) => m.t < 1.2);
+
+    // 蓄力时粒子向法球汇聚
+    if (S.charging && Math.random() < 0.8) {
+      const o = orbPos('charge'), a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 70;
+      S.parts.push({ x: o.x + Math.cos(a) * d, y: o.y + Math.sin(a) * d * 0.7, vx: 0, vy: 0, life: 0.5, max: 0.5, r: 2 + Math.random() * 2.5, c: S.rec.state === 'weak' ? '200,205,220' : '255,214,90', grav: 0, seek: { x: o.x, y: o.y } });
+    }
+
+    // 粒子、飘字、光环、烟
+    for (const p of S.parts) {
+      if (p.seek) { const dx = p.seek.x - p.x, dy = p.seek.y - p.y, d = Math.hypot(dx, dy) || 1; p.vx += (dx / d) * 2600 * dt; p.vy += (dy / d) * 2600 * dt; if (d < 14) p.life = 0; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.grav * dt; p.life -= dt;
+    }
+    if (S.parts.length > 400) S.parts.splice(0, S.parts.length - 400);
+    S.parts = S.parts.filter((p) => p.life > 0);
+    for (const t of S.texts) { t.t += dt; t.y += t.vy * dt; t.vy *= 0.94; }
+    S.texts = S.texts.filter((t) => t.t < t.life);
+    for (const r of S.rings) { r.t += dt; r.r = 8 + (r.max - 8) * Math.min(1, r.t / r.life); }
+    S.rings = S.rings.filter((r) => r.t < r.life);
+    for (const s of S.smokes) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.r += 26 * dt; }
+    S.smokes = S.smokes.filter((s) => s.t < s.life);
+    if (S.banner) { S.banner.t -= dt; if (S.banner.t <= 0) S.banner = null; }
+    S.shake = Math.max(0, S.shake - dt * 26);
+    S.flash = Math.max(0, S.flash - dt * 2.6);
+
+    // 法阵
+    const st = S.rec.state;
+    const target = st === 'charge' ? 1 : st === 'weak' || st === 'block' ? 0.78 : 0.12;
+    S.circleA += ((S.blockFlash > 0 ? 0.9 : target) - S.circleA) * Math.min(1, dt * 9);
+    S.circleCol = S.blockFlash > 0 || st === 'block' ? BLUE : st === 'weak' ? SILVER : GOLD;
+    S.circleRot += dt * (0.25 + (st === 'charge' ? 1.3 : st === 'weak' || st === 'block' ? 0.6 : 0));
+  }
+
+  function updEnemy(e, dt) {
+    e.t += dt; e.walk += dt; if (e.flashT > 0) e.flashT -= dt;
+    e.weakT -= dt; if (e.weakT <= 0) { e.weakOn = !e.weakOn; e.weakT = e.weakOn ? 0.8 : 3; }
+    if (S.tut < 1 || e.st === 'dying') { if (e.st === 'dying') { e.deadT += dt; if (e.deadT >= 0.7) e.dead = true; } return; }
+    const stopX = e.type === 'boss' ? 600 : e.type === 'horned' ? 590 : e.ranged === true ? 880 : 560;
+    const fast = e.type === 'boss' && e.hp <= e.maxhp / 2 ? 0.75 : 1;
+    switch (e.st) {
+      case 'walk':
+        e.lean = Math.max(0, e.lean - dt * 3);
+        if (e.x > stopX) e.x -= e.speed * dt * (2 - fast);
+        else if (e.ranged === true) { e.st = 'float'; e.t = 0; e.cool = 0.8; }
+        else { e.st = 'windup'; e.t = 0; if (S.tut === 2) S.prompt = input.src === 'sim' ? '怪物抬手时，按住 B 挡住它' : '怪物抬手时，握拳挡住它'; }
+        break;
+      case 'windup': {
+        e.lean = Math.min(1, e.t / 1.1);
+        // 抬手时间放长一点：板子每秒只认两帧，握拳要留出被看到的时间
+        const dur = (e.type === 'boss' ? 1.1 : e.type === 'horned' ? 1.2 : 1.1) * fast;
+        if (e.t >= dur) { e.st = 'strike'; e.t = 0; e.hitDone = false; }
+        break;
+      }
+      case 'strike':
+        e.lunge = e.t < 0.18 ? e.t / 0.18 : Math.max(0, 1 - (e.t - 0.18) / 0.22);
+        if (e.t >= 0.18 && !e.hitDone) { e.hitDone = true; resolveStrike(e); }
+        if (e.t >= 0.42) { e.st = 'recover'; e.t = 0; e.lean = 0; e.lunge = 0; }
+        break;
+      case 'stagger':
+        if (e.t >= 0.8) { e.st = e.ranged === true ? 'float' : 'walk'; e.t = 0; e.cool = 0.6; }
+        break;
+      case 'recover':
+        // 打完一次歇一会儿再抬手，学员才有时间举手蓄力
+        if (e.t >= (e.type === 'boss' ? 1.2 : 2.2) * fast) {
+          e.st = e.type === 'boss' ? 'float' : 'walk'; e.t = 0; e.cool = 0.4;
+        }
+        break;
+      case 'float':
+        e.lean = Math.max(0, e.lean - dt * 3);
+        e.cool -= dt;
+        if (e.cool <= 0) { e.st = 'telegraph'; e.t = 0; }
+        break;
+      case 'telegraph':
+        e.lean = Math.min(1, e.t / 1.1);
+        if (e.t >= 1.1 * fast) {
+          fireBolt(e);
+          e.st = e.type === 'boss' ? 'walk' : 'float'; e.t = 0; e.lean = 0; e.cool = (e.type === 'boss' ? 1.8 : 3.8) * fast;
+          if (e.type === 'boss') e.x = Math.max(e.x, 700);
+        }
+        break;
+    }
+  }
+
+  /* ===== 绘制 ===== */
+  function sprite(g, key, cx, feetY, h, o) {
+    const im = IMG[key]; if (!im) return null;
+    o = o || {};
+    const w = im.width * h / im.height;
+    g.save(); g.translate(cx + (o.dx || 0), feetY + (o.dy || 0));
+    if (o.rot) g.rotate(o.rot);
+    if (o.sx || o.sy) g.scale(o.sx || 1, o.sy || 1);
+    if (o.alpha !== undefined) g.globalAlpha = o.alpha;
+    if (o.filter) g.filter = o.filter;
+    g.drawImage(im, -w / 2, -h, w, h);
+    g.restore();
+    return { w, h, left: cx - w / 2, top: feetY - h };
+  }
+  function drawBackdrop(g) {
+    if (IMG.bg) g.drawImage(IMG.bg, 0, 0, W, H);
+    else {
+      const grd = g.createLinearGradient(0, 0, 0, GROUND); grd.addColorStop(0, '#0b0f2a'); grd.addColorStop(1, '#3b2b60');
+      g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    }
+    // 地面光线与萤火
+    g.fillStyle = 'rgba(243,210,48,.14)'; g.fillRect(0, GROUND - 1, W, 2);
+    for (const f of fireflies) {
+      const x = f.x + Math.sin(S.t * f.sp + f.ph) * 30, y = f.y + Math.cos(S.t * f.sp * 0.7 + f.ph) * 14;
+      g.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(S.t * 1.6 + f.ph));
+      g.fillStyle = '#ffe98a'; g.beginPath(); g.arc(x, y, f.r, 0, 7); g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+  function ep(a, r) { return [CIRCLE.x + Math.cos(a) * r, CIRCLE.y + Math.sin(a) * r * (CIRCLE.ry / CIRCLE.rx)]; }
+  function drawCircle(g) {
+    const a = S.circleA, rot = S.circleRot, k = CIRCLE.ry / CIRCLE.rx, col = S.circleCol;
+    const rgb = col === BLUE ? '126,200,255' : col === SILVER ? '201,204,216' : '243,210,48';
+    g.save(); g.translate(CIRCLE.x, CIRCLE.y); g.scale(1, k); g.translate(-CIRCLE.x, -CIRCLE.y);
+    const glow = g.createRadialGradient(CIRCLE.x, CIRCLE.y, 10, CIRCLE.x, CIRCLE.y, CIRCLE.rx * 1.3);
+    glow.addColorStop(0, 'rgba(' + rgb + ',' + (0.32 * a).toFixed(3) + ')'); glow.addColorStop(1, 'rgba(' + rgb + ',0)');
+    g.fillStyle = glow; g.fillRect(CIRCLE.x - CIRCLE.rx * 1.4, CIRCLE.y - CIRCLE.rx * 1.4, CIRCLE.rx * 2.8, CIRCLE.rx * 2.8);
+    g.restore();
+    g.save(); g.globalAlpha = a; g.lineCap = 'round';
+    g.strokeStyle = col; g.lineWidth = 3; g.shadowColor = col; g.shadowBlur = 16;
+    g.beginPath(); g.ellipse(CIRCLE.x, CIRCLE.y, CIRCLE.rx, CIRCLE.ry, 0, 0, 7); g.stroke();
+    g.shadowBlur = 0; g.lineWidth = 1.5;
+    g.beginPath(); g.ellipse(CIRCLE.x, CIRCLE.y, CIRCLE.rx * 0.8, CIRCLE.ry * 0.8, 0, 0, 7); g.stroke();
+    for (let i = 0; i < 24; i++) {
+      const an = rot + i * Math.PI / 12, p1 = ep(an, CIRCLE.rx * 0.8), p2 = ep(an, CIRCLE.rx * (i % 3 === 0 ? 0.68 : 0.73));
+      g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke();
+    }
+    g.lineWidth = 2.5;
+    for (const off of [0, Math.PI]) {
+      g.beginPath();
+      for (let i = 0; i <= 3; i++) { const p = ep(rot * 0.6 + off + i * Math.PI * 2 / 3, CIRCLE.rx * 0.56); if (i === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); }
+      g.stroke();
+    }
+    g.fillStyle = col;
+    for (let i = 0; i < 6; i++) { const p = ep(rot + i * Math.PI / 3, CIRCLE.rx * 0.56); g.beginPath(); g.arc(p[0], p[1], 4.5, 0, 7); g.fill(); }
+    g.restore();
+    if (a > 0.45) {
+      const fg = g.createRadialGradient(CIRCLE.x, CIRCLE.y, 4, CIRCLE.x, CIRCLE.y, CIRCLE.rx * 0.78);
+      fg.addColorStop(0, 'rgba(' + rgb + ',' + ((a - 0.45) * 0.5).toFixed(3) + ')'); fg.addColorStop(1, 'rgba(' + rgb + ',0)');
+      g.save(); g.translate(CIRCLE.x, CIRCLE.y); g.scale(1, k); g.translate(-CIRCLE.x, -CIRCLE.y);
+      g.fillStyle = fg; g.beginPath(); g.arc(CIRCLE.x, CIRCLE.y, CIRCLE.rx * 0.78, 0, 7); g.fill(); g.restore();
+    }
+  }
+  function drawMage(g) {
+    const pose = magePose();
+    const bob = Math.sin(S.t * 2.4) * 2, breathe = 1 + Math.sin(S.t * 2.4) * 0.012;
+    const rot = S.hurtT > 0 ? -0.12 : S.overloadT > 0 ? Math.sin(S.t * 40) * 0.04 : S.castAnim > 0.45 ? 0.06 : 0;
+    ell(g, MAGE_X, GROUND + 4, 60, 11, 'rgba(0,0,0,.42)');
+    // 格挡盾：举着手时亮着，握拳格挡时更亮，挡下时最亮
+    if (S.charging || S.rec.state === 'block') {
+      const k = S.blockFlash > 0 ? 1 : S.rec.state === 'block' ? 0.85 : 0.55;
+      g.save(); g.globalAlpha = 0.22 * k + (S.blockFlash > 0 ? 0.3 : 0);
+      g.fillStyle = BLUE; g.strokeStyle = BLUE; g.lineWidth = 3; g.shadowColor = BLUE; g.shadowBlur = 18;
+      g.beginPath(); g.ellipse(MAGE_X + 100, GROUND - 112, 26, 100, 0, 0, 7); g.fill(); g.globalAlpha = 0.9 * k; g.stroke();
+      g.restore();
+    }
+    sprite(g, 'mage_' + pose, MAGE_X, GROUND + bob, MAGE_H, { rot, sy: breathe });
+    // 大招法阵：握紧拳头时在头顶越转越大
+    if (S.ultChg > 0) {
+      const k = Math.min(1, S.ultChg / ULT_CHG), cx = MAGE_X, cy = GROUND - 290, r = 26 + k * 64;
+      g.save(); g.translate(cx, cy); g.rotate(S.t * 3); g.scale(1, 0.42);
+      g.strokeStyle = VIOLET; g.shadowColor = VIOLET; g.shadowBlur = 18; g.lineWidth = 4; g.globalAlpha = 0.9;
+      g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.lineWidth = 2; g.beginPath(); g.arc(0, 0, r * 0.72, 0, 7); g.stroke();
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.beginPath(); g.moveTo(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); g.stroke(); }
+      g.restore();
+      const ug = g.createRadialGradient(cx, cy, 1, cx, cy, r * 0.7);
+      ug.addColorStop(0, 'rgba(255,255,255,.95)'); ug.addColorStop(0.4, 'rgba(180,140,255,.8)'); ug.addColorStop(1, 'rgba(180,140,255,0)');
+      g.fillStyle = ug; g.beginPath(); g.arc(cx, cy, r * 0.7, 0, 7); g.fill();
+    }
+    // 蓄力法球
+    if (S.charging || S.castAnim > 0.6) {
+      const o = orbPos(S.charging ? 'charge' : 'release');
+      const kk = S.charging ? Math.min(1, S.chg / OVERLOAD) : 0;
+      const r = 10 + kk * 22 + (S.castAnim > 0.6 ? 14 : 0);
+      const col = S.chg > OVERLOAD * 0.7 ? '255,120,80' : S.rec.state === 'weak' ? '200,205,220' : '255,214,90';
+      const grd = g.createRadialGradient(o.x, o.y, 1, o.x, o.y, r * 3.2);
+      grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(0.3, 'rgba(' + col + ',.95)'); grd.addColorStop(1, 'rgba(' + col + ',0)');
+      g.fillStyle = grd; g.beginPath(); g.arc(o.x, o.y, r * 3.2, 0, 7); g.fill();
+      g.fillStyle = '#fff8d0'; g.beginPath(); g.arc(o.x, o.y, r * 0.55, 0, 7); g.fill();
+      if (S.charging) {
+        // 蓄力环：脚下第二圈，快满时变红
+        g.lineWidth = 6; g.strokeStyle = S.chg > OVERLOAD * 0.7 ? RED : GOLD; g.lineCap = 'round';
+        g.beginPath(); g.ellipse(MAGE_X, GROUND + 6, 70, 17, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * kk); g.stroke();
+      }
+    }
+    if (S.overloadT > 0) {
+      g.fillStyle = GOLD;
+      for (let i = 0; i < 3; i++) { const an = S.t * 6 + i * Math.PI * 2 / 3; g.beginPath(); g.arc(MAGE_X + 5 + Math.cos(an) * 32, GROUND - 250 + Math.sin(an) * 7, 4.5, 0, 7); g.fill(); }
+    }
+  }
+  function drawEnemy(g, e) {
+    const float = e.ranged === true ? -34 + Math.sin(e.float + S.t * 3) * 9 : -Math.abs(Math.sin(e.walk * 5)) * 7;
+    const lean = e.lean * -0.14, lunge = e.lunge * -70;
+    const alpha = e.st === 'dying' ? Math.max(0, 1 - e.deadT / 0.7) : 1;
+    ell(g, e.x, GROUND + 4, e.r * 0.9, 12, 'rgba(0,0,0,.38)');
+    const filter = e.flashT > 0 ? 'brightness(3) saturate(0)' : e.st === 'telegraph' ? 'brightness(1.5) drop-shadow(0 0 14px #b48cff)' : null;
+    const info = sprite(g, e.type, e.x + lunge, GROUND + float, e.h, { rot: lean, alpha, filter });
+    if (!info) return;
+    // 弱点：亮起来的星
+    if (e.weakOn && e.st !== 'dying') {
+      const bx = e.x + lunge, by = GROUND + float - e.h * (1 - e.body[1]);
+      const p = 1 + Math.sin(S.t * 14) * 0.15;
+      g.save(); g.globalAlpha = 0.35; g.fillStyle = GOLD; g.beginPath(); g.arc(bx, by, 26 * p, 0, 7); g.fill(); g.restore();
+      star(g, bx, by, 15 * p, '#fff4b0', S.t * 2);
+    }
+    // 蓄势提示「！」
+    if (e.st === 'windup' || e.st === 'telegraph') {
+      const bx = e.x + lunge, by = GROUND + float - e.h - 44 + Math.sin(S.t * 18) * 3;
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '52px ' + FONT_D;
+      g.lineWidth = 7; g.strokeStyle = '#2a0b0b'; g.strokeText('!', bx, by);
+      g.fillStyle = RED; g.fillText('!', bx, by);
+    }
+    // 血条
+    if (e.st !== 'dying') {
+      const bw = Math.max(70, e.r * 1.6), by = GROUND + float - e.h - 22;
+      roundRect(g, e.x - bw / 2, by, bw, 9, 4.5, 'rgba(0,0,0,.55)');
+      roundRect(g, e.x - bw / 2, by, Math.max(9, bw * Math.max(0, e.hp) / e.maxhp), 9, 4.5, e.armored ? '#ffb347' : '#ff6b4a');
+    }
+  }
+  function drawShot(g, s) {
+    const c = s.weak ? '200,205,220' : '255,214,90';
+    s.trail.forEach((p, i) => { const k = (i + 1) / s.trail.length; g.globalAlpha = k * 0.5; g.fillStyle = 'rgb(' + c + ')'; g.beginPath(); g.arc(p.x, p.y, s.r * k * 0.8, 0, 7); g.fill(); });
+    g.globalAlpha = 1;
+    const grd = g.createRadialGradient(s.x, s.y, 1, s.x, s.y, s.r * 3);
+    grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(0.35, 'rgba(' + c + ',.95)'); grd.addColorStop(1, 'rgba(' + c + ',0)');
+    g.fillStyle = grd; g.beginPath(); g.arc(s.x, s.y, s.r * 3, 0, 7); g.fill();
+  }
+  function statusChip() {
+    const st = S.rec.state, lab = S.rec.label ? '「' + S.rec.label + '」' : '';
+    if (input.src !== 'sim' && st === 'none' && input.lastMsgT === 0) return ['等待板子', '#9aa0bd', '#15172a', '打开左下角「设置」连接板子'];
+    if (st === 'block') return S.ultCd <= 0 ? ['握拳蓄大招 ' + S.ultChg.toFixed(1) + ' 秒', VIOLET, '#221a3a', '它看到：握拳 ' + lab + ' · 护盾开着'] : ['格挡中', BLUE, '#0d1c3a', '它看到：握拳 ' + lab];
+    if (S.charging) return ['蓄力 ' + S.chg.toFixed(1) + ' 秒', S.chg > OVERLOAD * 0.7 ? RED : GOLD, '#2a2200', st === 'weak' ? '它看到：举手 ' + lab + '，但有点犹豫' : '它看到：举手 ' + lab];
+    if (st === 'charge') return ['认出你了', GOLD, '#2a2200', '它看到：举手 ' + lab];
+    if (st === 'weak') return ['有点犹豫', SILVER, '#1c1f2c', '它看到：举手 ' + lab + '，但把握不大'];
+    return ['没看见手', '#9aa0bd', '#15172a', input.src === 'sim' ? '试玩模式：键盘' : '它看到：背景'];
+  }
+  function drawHUD(g) {
+    g.textBaseline = 'middle';
+    // 左上：波次、心、分数
+    g.textAlign = 'left'; g.fillStyle = GOLD; g.font = '34px ' + FONT_D; g.fillText('第 ' + S.wave + ' 波', 36, 46);
+    for (let i = 0; i < 3; i++) heart(g, 50 + i * 36, 84, 13, i < S.hearts ? RED : 'rgba(255,255,255,.16)');
+    g.font = '19px ' + FONT_B; g.fillStyle = 'rgba(238,240,255,.78)'; g.fillText('分数 ' + S.score, 36, 118);
+    // 左侧：大招（握拳）状态
+    const ux = 54, uy = 168, ready = S.ultCd <= 0;
+    g.beginPath(); g.arc(ux, uy, 21, 0, 7); g.fillStyle = 'rgba(0,0,0,.42)'; g.fill();
+    g.lineWidth = 4; g.lineCap = 'round';
+    if (ready) { g.strokeStyle = VIOLET; g.shadowColor = VIOLET; g.shadowBlur = 12 + Math.sin(S.t * 5) * 6; } else g.strokeStyle = 'rgba(255,255,255,.32)';
+    g.beginPath(); g.arc(ux, uy, 21, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (ready ? 1 : 1 - S.ultCd / ULT_CD)); g.stroke(); g.shadowBlur = 0;
+    star(g, ux, uy, 11, ready ? '#fff' : 'rgba(255,255,255,.45)', S.t * 1.5);
+    g.textAlign = 'left'; g.font = '18px ' + FONT_B; g.fillStyle = ready ? '#eef0ff' : 'rgba(238,240,255,.62)';
+    g.fillText(ready ? (S.ultChg > 0 ? '大招蓄力 ' + S.ultChg.toFixed(1) + ' 秒' : '大招就绪 · 握拳不放 1 秒') : '大招冷却 ' + Math.ceil(S.ultCd) + ' 秒', ux + 34, uy + 1);
+    // 右上：识别状态 + 把握条（机器视觉的窗口）
+    const c = statusChip();
+    g.font = '24px ' + FONT_D;
+    const w = g.measureText(c[0]).width + 48, x = W - 36 - w, y = 26, h = 46;
+    roundRect(g, x, y, w, h, 23, c[2], 'rgba(255,255,255,.12)');
+    g.fillStyle = c[1]; g.beginPath(); g.arc(x + 24, y + h / 2, 7, 0, 7); g.fill();
+    g.textAlign = 'left'; g.fillText(c[0], x + 42, y + h / 2 + 2);
+    const bw = 230, bx = W - 36 - bw, by = y + h + 12;
+    roundRect(g, bx, by, bw, 8, 4, 'rgba(255,255,255,.14)');
+    roundRect(g, bx, by, Math.max(6, bw * clamp(S.rec.score, 0, 1)), 8, 4, c[1]);
+    g.font = '15px ' + FONT_B; g.fillStyle = 'rgba(238,240,255,.72)'; g.textAlign = 'right';
+    g.fillText(c[3] + ' · 把握 ' + Math.round(clamp(S.rec.score, 0, 1) * 100) + '%', W - 36, by + 26);
+    // 连击
+    if (S.combo >= 2) {
+      g.textAlign = 'right'; g.font = (30 + S.comboPop * 10) + 'px ' + FONT_D;
+      g.lineWidth = 5; g.strokeStyle = 'rgba(10,10,30,.8)'; g.strokeText('连击 ×' + S.combo, W - 36, by + 70);
+      g.fillStyle = GOLD; g.fillText('连击 ×' + S.combo, W - 36, by + 70);
+    }
+    // 引导提示（法师头顶的气泡）
+    const sim = input.src === 'sim';
+    let tip = '';
+    if (S.tut === 0) tip = sim ? '举手＝蓄力（试玩：按住空格）' : '举手，保持住＝蓄力';
+    else if (S.tut === 1) tip = sim ? '推掌＝释放（试玩：松开空格）' : '推掌，放！';
+    else if (S.tut === 2 && S.prompt) tip = S.prompt;
+    if (tip) {
+      g.font = '20px ' + FONT_B; const tw = g.measureText(tip).width + 36;
+      const bx2 = MAGE_X - tw / 2, by2 = GROUND - MAGE_H - 78 + Math.sin(S.t * 3) * 3;
+      roundRect(g, bx2, by2, tw, 44, 22, 'rgba(10,12,30,.85)', 'rgba(243,210,48,.6)');
+      g.fillStyle = 'rgba(10,12,30,.85)'; g.beginPath(); g.moveTo(MAGE_X - 10, by2 + 44); g.lineTo(MAGE_X, by2 + 58); g.lineTo(MAGE_X + 10, by2 + 44); g.closePath(); g.fill();
+      g.fillStyle = GOLD; g.textAlign = 'center'; g.fillText(tip, MAGE_X, by2 + 23);
+    } else {
+      g.font = '18px ' + FONT_B; g.textAlign = 'center'; g.fillStyle = 'rgba(238,240,255,.7)';
+      g.fillText(sim ? '按住空格＝蓄力 · 松开＝释放 · 按住 B＝护盾，握紧不放＝大招 · 蓄满 2.8 秒会过载' : '举手＝蓄力 · 推掌＝释放 · 握拳＝护盾，握紧不放＝大招 · 蓄满 2.8 秒会过载', W / 2, H - 30);
+    }
+    // 波次横幅
+    if (S.banner) {
+      const k = Math.min(1, S.banner.t / 0.35);
+      g.globalAlpha = k; g.textAlign = 'center';
+      g.font = (S.banner.text.length > 5 ? 72 : 76) + 'px ' + FONT_D; g.lineWidth = 8; g.strokeStyle = 'rgba(10,10,30,.75)';
+      g.strokeText(S.banner.text, W / 2, 250); g.fillStyle = GOLD; g.fillText(S.banner.text, W / 2, 250);
+      g.font = '28px ' + FONT_B; g.fillStyle = '#eef0ff'; g.fillText(S.banner.sub, W / 2, 304);
+      g.globalAlpha = 1;
+    }
+  }
+  function render() {
+    const g = ctx;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = '#07091a'; g.fillRect(0, 0, cv.width, cv.height);
+    // 画面比例不是 16:9 时，用压暗的背景图铺满上下留白，避免出现大片黑边
+    if (IMG.bg && Math.abs(cv.width / cv.height - W / H) > 0.02) {
+      const k = Math.max(cv.width / IMG.bg.width, cv.height / IMG.bg.height);
+      const bw = IMG.bg.width * k, bh = IMG.bg.height * k;
+      g.globalAlpha = 0.38; g.drawImage(IMG.bg, (cv.width - bw) / 2, (cv.height - bh) / 2, bw, bh); g.globalAlpha = 1;
+    }
+    const z = view.scale * S.zoom;
+    const ox = view.ox + (Math.random() * 2 - 1) * S.shake * view.scale + (cv.width - W * z) / 2 - (cv.width - W * view.scale) / 2;
+    const oy = view.oy + (Math.random() * 2 - 1) * S.shake * view.scale + (cv.height - H * z) / 2 - (cv.height - H * view.scale) / 2;
+    g.setTransform(z, 0, 0, z, ox, oy);
+    drawBackdrop(g); drawCircle(g);
+    // 蓄大招时天色压暗
+    if (S.ultChg > 0) { const k = Math.min(1, S.ultChg / ULT_CHG); g.fillStyle = 'rgba(24,10,58,' + (0.42 * k).toFixed(3) + ')'; g.fillRect(0, 0, W, H); }
+    for (const e of S.enemies) drawEnemy(g, e);
+    drawMage(g);
+    for (const s of S.shots) drawShot(g, s);
+    // 陨星：拖着火尾从右上落下
+    for (const m of S.meteors) {
+      if (m.t < 0 || m.hit) continue;
+      const p = Math.min(1, m.t / 0.45), tx = m.decoy ? m.sx : m.e.x, ty = m.decoy ? GROUND : GROUND - m.e.h * 0.3;
+      const x = tx + 300 * (1 - p), y = -90 + (ty + 90) * p;
+      const ang = Math.atan2(ty + 90, -300), len = 210 + p * 90;
+      const tg = g.createLinearGradient(x, y, x - Math.cos(ang) * len, y - Math.sin(ang) * len);
+      tg.addColorStop(0, 'rgba(255,220,120,.95)'); tg.addColorStop(1, 'rgba(255,110,40,0)');
+      g.strokeStyle = tg; g.lineCap = 'round'; g.lineWidth = 16;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(ang) * len, y - Math.sin(ang) * len); g.stroke();
+      const grd = g.createRadialGradient(x, y, 1, x, y, 44);
+      grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.3, 'rgba(255,230,140,.95)'); grd.addColorStop(1, 'rgba(255,120,40,0)');
+      g.fillStyle = grd; g.beginPath(); g.arc(x, y, 44, 0, 7); g.fill();
+    }
+    for (const b of S.bolts) {
+      const grd = g.createRadialGradient(b.x, b.y, 1, b.x, b.y, b.r * 2.6);
+      grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.3, 'rgba(180,140,255,.95)'); grd.addColorStop(1, 'rgba(120,60,220,0)');
+      g.fillStyle = grd; g.beginPath(); g.arc(b.x, b.y, b.r * 2.6, 0, 7); g.fill();
+    }
+    for (const s of S.smokes) { g.globalAlpha = Math.max(0, 1 - s.t / s.life) * 0.5; g.fillStyle = '#c9ccd8'; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    for (const p of S.parts) { g.globalAlpha = Math.max(0, p.life / p.max); g.fillStyle = 'rgb(' + p.c + ')'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    for (const r of S.rings) { g.globalAlpha = Math.max(0, 1 - r.t / r.life); g.strokeStyle = r.c; g.lineWidth = 4; g.beginPath(); g.arc(r.x, r.y, r.r, 0, 7); g.stroke(); }
+    g.globalAlpha = 1;
+    if (S.mode !== 'over') for (const t of S.texts) {
+      g.globalAlpha = Math.min(1, ((t.life - t.t) / t.life) * 2.2);
+      g.font = t.size + 'px ' + FONT_D; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 6; g.strokeStyle = 'rgba(10,10,30,.8)'; g.strokeText(t.text, t.x, t.y);
+      g.fillStyle = t.color; g.fillText(t.text, t.x, t.y);
+    }
+    g.globalAlpha = 1;
+    if (S.mode === 'playing') drawHUD(g);
+    if (S.flash > 0) { g.globalAlpha = Math.min(0.5, S.flash); g.fillStyle = S.flashColor; g.fillRect(-40, -40, W + 80, H + 80); g.globalAlpha = 1; }
+    const v = g.createRadialGradient(W / 2, H / 2, H * 0.5, W / 2, H / 2, H * 1.02);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.42)');
+    g.fillStyle = v; g.fillRect(0, 0, W, H);
+  }
+
+  /* ===== 主循环 ===== */
+  // 有些内嵌浏览器不触发 requestAnimationFrame，所以同时跑一个定时器兜底：谁到点了谁来画，另一边就让开
+  let last = performance.now(), lastFrameAt = 0;
+  function loop(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now; lastFrameAt = performance.now();
+    if (S.mode === 'title') { S.t += dt; S.circleRot += dt * 0.25; } else update(dt);
+    render();
+  }
+  function rafTick(now) { loop(now); requestAnimationFrame(rafTick); }
+  requestAnimationFrame(rafTick);
+  setInterval(() => { if (performance.now() - lastFrameAt > 45) loop(performance.now()); }, 33);
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.floor(innerWidth * dpr); cv.height = Math.floor(innerHeight * dpr);
+    view.scale = Math.min(cv.width / W, cv.height / H);
+    view.ox = (cv.width - W * view.scale) / 2; view.oy = (cv.height - H * view.scale) / 2;
+  }
+  addEventListener('resize', resize); resize();
+
+  /* ===== 操作 ===== */
+  function typing(e) { return e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName); }
+  function press() { if (S.mode !== 'playing' || input.src !== 'sim') return; input.keyHeld = true; }
+  function lift() { if (input.keyHeld && input.src === 'sim') { castRelease(); feed('none', 0, true); } input.keyHeld = false; }
+  addEventListener('keydown', (e) => {
+    if (typing(e)) return;
+    if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) press(); }
+    if (e.code === 'KeyB') { e.preventDefault(); input.blockHeld = true; }
+    const f = { Digit1: 'charge', Digit2: 'weak', Digit3: 'none', Digit0: '' }[e.code];
+    if (f !== undefined && input.src === 'sim') { input.force = f; if (!input.keyHeld && !input.blockHeld) press(); }
+    if (e.code === 'KeyM') toggleMute();
+    // T 键开关设置面板（发布页右下角的平台标签会挡住按钮时的备用入口）
+    if (e.code === 'KeyT') el('tech').hidden = !el('tech').hidden;
+    if (e.code === 'Escape') el('tech').hidden = true;
+  });
+  addEventListener('keyup', (e) => { if (e.code === 'Space') lift(); if (e.code === 'KeyB') input.blockHeld = false; });
+  cv.addEventListener('pointerdown', (e) => { press(); try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ } });
+  cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+  addEventListener('blur', () => { input.keyHeld = false; input.blockHeld = false; });
+
+  el('btnStart').addEventListener('click', () => { el('ovStart').hidden = true; sfx('start'); reset(); });
+  el('btnAgain').addEventListener('click', () => { el('ovOver').hidden = true; S.level = Math.min(5, S.level + 1); saveNick(); sfx('start'); reset(); });
+  el('btnNew').addEventListener('click', () => { saveNick(); localStorage.removeItem('jssf_nick'); el('nick').value = ''; S.level = 0; el('ovOver').hidden = true; el('ovStart').hidden = false; S.mode = 'title'; });
+  function saveNick() { const v = el('nick').value.trim(); if (v) localStorage.setItem('jssf_nick', v); }
+  function toggleMute() { S.muted = !S.muted; el('btnMute').firstElementChild.textContent = S.muted ? '声音：关' : '声音：开'; }
+  el('btnMute').addEventListener('click', toggleMute);
+  el('btnTech').addEventListener('click', () => { el('tech').hidden = !el('tech').hidden; });
+  el('techClose').addEventListener('click', () => { el('tech').hidden = true; });
+  function syncBoxes() {
+    el('boxSerial').hidden = input.src !== 'serial'; el('boxWs').hidden = input.src !== 'ws';
+    if (input.src !== 'sim') { input.keyHeld = false; input.force = ''; }
+  }
+  document.querySelectorAll('input[name=src]').forEach((r) => r.addEventListener('change', () => { input.src = r.value; syncBoxes(); }));
+
+  /* ===== 施法者卡：保存成图片 ===== */
+  el('btnSave').addEventListener('click', () => {
+    saveNick();
+    const c = document.createElement('canvas'); c.width = 900; c.height = 1200; const g = c.getContext('2d');
+    const grd = g.createLinearGradient(0, 0, 0, 1200); grd.addColorStop(0, '#1c2150'); grd.addColorStop(1, '#0b0e2a');
+    g.fillStyle = grd; g.fillRect(0, 0, 900, 1200);
+    if (IMG.bg) { g.save(); g.globalAlpha = 0.55; g.drawImage(IMG.bg, 0, 0, 900, 506); g.restore(); }
+    g.fillStyle = 'rgba(243,210,48,.9)'; g.fillRect(60, 540, 780, 2);
+    if (IMG.mage_idle) { const h = 300, w = IMG.mage_idle.width * h / IMG.mage_idle.height; g.drawImage(IMG.mage_idle, 60, 560, w, h); }
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.font = '26px ' + FONT_B; g.fillStyle = 'rgba(238,240,255,.75)'; g.fillText('举手施法 · 施法者卡', 60, 500);
+    g.font = '84px ' + FONT_D; g.fillStyle = '#f3d230'; g.fillText(el('rTitle').textContent, 330, 640);
+    g.font = '30px ' + FONT_B; g.fillStyle = '#eef0ff'; g.fillText(el('rWave').textContent, 332, 710);
+    g.font = '26px ' + FONT_B; g.fillStyle = 'rgba(238,240,255,.85)';
+    const lines = ['最高连击  ' + el('rCombo').textContent, '大招  ' + el('rBlocks').textContent + ' 次', '暴击  ' + el('rCrits').textContent + ' 次', '它认出你的时间  ' + el('rRate').textContent];
+    lines.forEach((s, i) => g.fillText(s, 332, 770 + i * 46));
+    g.font = '34px ' + FONT_D; g.fillStyle = '#fff'; g.fillText((el('nick').value.trim() || '无名法师') + ' · 2026 Maker Faire 深圳', 60, 1080);
+    g.font = '20px ' + FONT_B; g.fillStyle = 'rgba(238,240,255,.5)'; g.fillText('教一块摄像头认出我的手势', 60, 1125);
+    const a = document.createElement('a'); a.download = '举手施法_施法者卡.png'; a.href = c.toDataURL('image/png'); a.click();
+    el('rMsg').textContent = '卡片已保存到下载文件夹。';
+  });
+
+  /* ===== 接板子：USB 串口（SenseCraft AI 固件：连上后每 0.6 秒让它推理一次） ===== */
+  let invokeTimer = null, writer = null;
+  function stopInvoke() { if (invokeTimer) { clearInterval(invokeTimer); invokeTimer = null; } if (writer) { try { writer.releaseLock(); } catch (e) { /* 忽略 */ } writer = null; } }
+  async function startInvoke() {
+    stopInvoke();
+    try { writer = input.port.writable.getWriter(); } catch (err) { writer = null; return; }
+    const send = async (s) => { try { await writer.write(new TextEncoder().encode(s)); } catch (err) { /* 忽略 */ } };
+    await send('AT+NAME?\r\n');
+    let lastSend = performance.now(); input.gotRes = false;
+    await send('AT+INVOKE=1,1,0\r\n');
+    // 板子一回结果就马上让它再认一次（至少隔 0.2 秒）；板子不回话时每 0.6 秒催一次
+    invokeTimer = setInterval(async () => {
+      if (!input.port || !input.port.writable || !writer) return;
+      const now = performance.now();
+      if (now - input.lastMsgWall > 4000) return; // 板子好久没说话就别再催了
+      const since = now - lastSend;
+      if (since >= 600 || (input.gotRes && since >= 200)) { input.gotRes = false; lastSend = now; await send('AT+INVOKE=1,1,0\r\n'); }
+    }, 60);
+  }
+  el('btnSerial').addEventListener('click', async () => {
+    const st = el('serialSt');
+    if (!('serial' in navigator)) { st.textContent = '这个浏览器不支持串口，请用 Chrome 或 Edge 打开'; return; }
+    try {
+      st.textContent = '请在弹窗里选择板子…';
+      input.port = await navigator.serial.requestPort();
+      await input.port.open({ baudRate: parseInt(el('baud').value, 10) });
+      input.lastMsgWall = performance.now(); input.lastResT = S.t; input.logAck = 0; input.logPerf = 0;
+      pushLog('已连接串口（' + el('baud').value + '），已发送 AT+NAME? 和 AT+INVOKE');
+      st.textContent = '已连接，等板子开口…（板子若在重启，约 8 秒）'; startInvoke(); readSerial();
+    } catch (err) { st.textContent = '未连接：' + (err && err.message ? err.message : err); }
+  });
+  async function readSerial() {
+    const dec = new TextDecoder(); let buf = '';
+    while (input.port && input.port.readable) {
+      const reader = input.port.readable.getReader();
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true }).replace(/\r/g, '\n');
+          let i;
+          while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (line) onRaw(line, 'serial'); }
+          if (buf.length > 4096) buf = buf.slice(-2048);
+        }
+      } catch (err) { el('serialSt').textContent = '连接中断（板子可能重启了），请重新连接'; stopInvoke(); } finally { reader.releaseLock(); }
+    }
+  }
+
+  /* ===== 接板子：WebSocket（备用） ===== */
+  el('btnWs').addEventListener('click', () => {
+    const st = el('wsSt');
+    try {
+      if (input.ws) { input.ws.close(); input.ws = null; }
+      input.ws = new WebSocket(el('wsUrl').value.trim());
+      st.textContent = '连接中…';
+      input.ws.onopen = () => { st.textContent = '已连接'; };
+      input.ws.onclose = () => { st.textContent = '已断开'; };
+      input.ws.onerror = () => { st.textContent = '连不上，请检查地址'; };
+      input.ws.onmessage = (ev) => { String(ev.data).split(/\r?\n/).forEach((l) => { if (l.trim()) onRaw(l.trim(), 'ws'); }); };
+    } catch (err) { st.textContent = '地址不对'; }
+  });
+
+  // 现场排错用：控制台里能直接看识别状态和蓄力
+  window.__jssf = { S, input, onRaw, parseSscma, gameOver };
+})();
+</script>
+</body>
+</html>

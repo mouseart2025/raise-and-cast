@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>举手施法 · 学员手册</title>
+<style>
+  :root {
+    --cream: #FFF6E3; --paper: #FFFFFF; --ink: #211A12; --ink2: #655744;
+    --yellow: #FFD23F; --yellow-2: #FFE58A; --red: #E8503A; --green: #2F8F55; --green-bg: #E6F5EA;
+    --gray-bg: #F4EFE4; --bw: 3px; --r: 18px; --sh: 5px 5px 0 var(--ink); --sh-s: 3px 3px 0 var(--ink);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    background-color: var(--cream); background-image: radial-gradient(#F1DFB8 1.3px, transparent 1.4px); background-size: 24px 24px;
+    color: var(--ink); font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    font-size: 18px; line-height: 1.6;
+  }
+  button { font-family: inherit; }
+  /* ===== 页顶：关卡导航 ===== */
+  .topbar { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: var(--bw) solid var(--ink); display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 10px 16px 10px; }
+  .brand { font-weight: 800; font-size: 18px; letter-spacing: .04em; }
+  .stages { display: flex; gap: 8px; margin-left: auto; }
+  .stg { width: 40px; height: 40px; border-radius: 50%; border: var(--bw) solid var(--ink); background: #fff; color: var(--ink); font-size: 17px; font-weight: 800; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; }
+  .stg.done { background: var(--green); color: #fff; }
+  .stg.cur { background: var(--yellow); box-shadow: var(--sh-s); }
+  .tools { display: flex; align-items: center; gap: 8px; }
+  .pageno { font-size: 15px; font-weight: 700; color: var(--ink2); font-variant-numeric: tabular-nums; }
+  .tool { font-size: 15px; font-weight: 700; border: var(--bw) solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); padding: 3px 12px; cursor: pointer; }
+  .progress { flex-basis: 100%; height: 8px; border: 2px solid var(--ink); border-radius: 99px; background: var(--gray-bg); overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--yellow-2); transition: width .3s; }
+  /* ===== 正文 ===== */
+  .wrap { flex: 1; width: 100%; max-width: 780px; margin: 0 auto; padding: 20px 16px 24px; }
+  .card { background: var(--paper); border: var(--bw) solid var(--ink); border-radius: var(--r); box-shadow: var(--sh); padding: 26px 28px 28px; }
+  .eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; font-size: 14px; font-weight: 800; letter-spacing: .06em; color: var(--ink2); margin-bottom: 8px; }
+  .chip { background: var(--yellow); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 0 10px; }
+  .chip.red { background: var(--red); color: #fff; }
+  h1 { font-size: 30px; line-height: 1.25; margin: 0 0 14px; letter-spacing: .01em; }
+  .lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .lines li { display: flex; align-items: flex-start; gap: 12px; }
+  .lines .n { flex: none; width: 30px; height: 30px; margin-top: 3px; border-radius: 50%; border: var(--bw) solid var(--ink); background: var(--yellow); font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .tip { margin: 14px 0 0; font-size: 15px; color: var(--ink2); }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 20px; }
+  .btn { font-size: 19px; font-weight: 800; color: var(--ink); background: var(--yellow); border: var(--bw) solid var(--ink); border-radius: 999px; padding: 12px 26px; cursor: pointer; box-shadow: var(--sh-s); transition: transform .08s, box-shadow .08s; }
+  .btn.ghost { background: #fff; font-weight: 700; }
+  .btn.white { background: #fff; }
+  .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+  .btn:focus-visible, .stg:focus-visible, .tool:focus-visible, summary:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+  .btn[disabled] { opacity: .45; cursor: default; box-shadow: none; transform: none; }
+  /* 开始页与里程碑 */
+  .medal { width: 84px; height: 84px; margin: 0 auto 12px; border-radius: 50%; border: var(--bw) solid var(--ink); background: var(--yellow); box-shadow: var(--sh-s); font-size: 40px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .medal.ok { background: var(--green); color: #fff; }
+  .center { text-align: center; }
+  .sub { margin: 0 0 16px; font-size: 21px; font-weight: 800; }
+  /* 卡住了怎么办 */
+  details.stuck { margin-top: 20px; border: var(--bw) solid var(--ink); border-radius: 14px; background: var(--gray-bg); }
+  details.stuck summary { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-weight: 800; cursor: pointer; list-style: none; }
+  details.stuck summary::-webkit-details-marker { display: none; }
+  details.stuck summary::before { content: "?"; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  details.stuck[open] summary::before { content: "!"; background: var(--yellow); }
+  details.stuck ul { margin: 0; padding: 0 16px 14px; list-style: none; display: grid; gap: 8px; }
+  details.stuck li { display: flex; gap: 8px; align-items: baseline; }
+  details.stuck .sym { flex: none; font-weight: 800; }
+  details.stuck .sym::after { content: "："; }
+  /* 自动证据 */
+  .ev { margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: var(--bw) solid var(--ink); border-radius: 14px; background: var(--gray-bg); }
+  .ev.ok { background: var(--green-bg); border-color: var(--green); }
+  .ev .ic { flex: none; width: 34px; height: 34px; border-radius: 50%; border: var(--bw) solid var(--ink); background: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .ev.ok .ic { background: var(--green); color: #fff; border-color: var(--ink); }
+  .ev .tx { font-size: 16px; }
+  .ev .btn { margin-left: auto; font-size: 16px; padding: 8px 18px; white-space: nowrap; }
+  /* 插图与截图 */
+  .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+  .figs .span2 { grid-column: 1 / -1; }
+  .fig { margin: 18px 0 0; border: var(--bw) solid var(--ink); border-radius: 14px; background: #fff; padding: 10px 12px; box-shadow: var(--sh-s); }
+  .fig.small { max-width: 520px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+  .row .fig { margin-top: 0; }
+  .row .gcard { display: flex; flex-direction: column; }
+  .row .gcard .gname { margin-top: auto; }
+  .fig img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .fig figcaption { margin-top: 6px; font-size: 14px; color: var(--ink2); }
+  /* 板子 */
+  .board { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center; }
+  .fig.boardfig { max-width: 600px; }
+  .board-wrap { position: relative; }
+  .board-wrap img { display: block; width: 100%; height: auto; }
+  .mark { position: absolute; left: 44%; top: 3%; width: 34px; height: 34px; border-radius: 50%; border: var(--bw) solid var(--ink); background: var(--red); color: #fff; font-style: normal; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .board-side { text-align: center; }
+  .board-side img { display: block; width: 78%; margin: 0 auto; border-radius: 8px; }
+  /* 三个手势 */
+  .gest { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+    .gcard { border: var(--bw) solid var(--ink); border-radius: 14px; background: var(--gray-bg); padding: 10px; text-align: center; box-shadow: var(--sh-s); }
+  .pose { position: relative; width: 100%; aspect-ratio: 1 / 1; border: 2px solid var(--ink); border-radius: 10px; background: #FFF1CF; overflow: hidden; }
+  /* 示范图是半身像，底边压到框外一点，看起来身体还在往下 */
+  .pose img { position: absolute; left: 50%; bottom: -4%; height: 102%; width: auto; transform: translateX(-50%); }
+  .gname { display: block; margin-top: 8px; font-size: 18px; font-weight: 800; }
+  .grole { display: block; font-size: 15px; color: var(--ink2); }
+  /* 封面 */
+  .hero { display: grid; grid-template-columns: .9fr 1.3fr; gap: 14px; align-items: center; margin-bottom: 18px; }
+  .mage { position: relative; width: 100%; max-width: 220px; aspect-ratio: 1 / 1; margin: 0 auto; }
+  .mage img { position: absolute; left: 50%; bottom: 0; height: 94%; transform: translateX(-50%); opacity: 0; animation: mageA 7.2s infinite; }
+  .mage img:nth-child(2) { animation-name: mageB; }
+  .mage img:nth-child(3) { animation-name: mageC; }
+  .hchips { display: grid; gap: 10px; }
+  .hchip { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 6px; border: var(--bw) solid var(--ink); border-radius: 999px; background: #fff; font-weight: 800; opacity: .55; animation: hA 7.2s infinite; }
+  .hchip:nth-child(2) { animation-name: hB; }
+  .hchip:nth-child(3) { animation-name: hC; }
+  .hchip img { height: 58px; width: auto; }
+  @keyframes mageA { 0% { opacity: 1; } 30% { opacity: 1; } 33% { opacity: 0; } 100% { opacity: 0; } }
+  @keyframes mageB { 0% { opacity: 0; } 33% { opacity: 0; } 36% { opacity: 1; } 63% { opacity: 1; } 66% { opacity: 0; } 100% { opacity: 0; } }
+  @keyframes mageC { 0% { opacity: 0; } 66% { opacity: 0; } 69% { opacity: 1; } 96% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes hA { 0% { opacity: 1; background: var(--yellow); } 30% { opacity: 1; background: var(--yellow); } 33% { opacity: .55; background: #fff; } 100% { opacity: .55; background: #fff; } }
+  @keyframes hB { 0% { opacity: .55; background: #fff; } 33% { opacity: .55; background: #fff; } 36% { opacity: 1; background: var(--yellow); } 63% { opacity: 1; background: var(--yellow); } 66% { opacity: .55; background: #fff; } 100% { opacity: .55; background: #fff; } }
+  @keyframes hC { 0% { opacity: .55; background: #fff; } 66% { opacity: .55; background: #fff; } 69% { opacity: 1; background: var(--yellow); } 96% { opacity: 1; background: var(--yellow); } 100% { opacity: .55; background: #fff; } }
+  @media (prefers-reduced-motion: reduce) { .hero img, .hchip { animation: none !important; } .mage img:first-child { opacity: 1; } }
+  /* 四步 */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+  .step { border: var(--bw) solid var(--ink); border-radius: 12px; background: #fff; padding: 10px 6px; text-align: center; box-shadow: var(--sh-s); }
+  .step .sn { width: 30px; height: 30px; margin: 0 auto 6px; border-radius: 50%; border: var(--bw) solid var(--ink); background: var(--yellow); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .step .st { display: block; font-size: 15px; font-weight: 700; line-height: 1.35; }
+  /* 三个手势怎么用 */
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .hcard { border: var(--bw) solid var(--ink); border-radius: 14px; background: var(--gray-bg); padding: 10px; text-align: center; box-shadow: var(--sh-s); }
+  .hcard .stage { position: relative; height: 120px; }
+  .hcard .stage img.m { position: absolute; left: 50%; bottom: 0; height: 112px; transform: translateX(-50%); }
+  .hcard .stage img.h { position: absolute; right: 3%; top: 0; height: 114px; width: auto; }
+  .hcard .ring { position: absolute; left: 50%; bottom: 4px; width: 108px; height: 108px; transform: translateX(-50%); border: 4px solid #7EC8FF; border-radius: 50%; box-shadow: 0 0 0 6px rgba(126, 200, 255, .35); }
+  .hcard .hn { display: block; font-size: 17px; font-weight: 800; }
+  .hcard .hd { display: block; margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--ink2); }
+  /* 它是怎么认手势的 */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 14px; }
+  .flow span { padding: 8px 4px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; text-align: center; font-size: 15px; font-weight: 700; }
+  /* 带走 */
+  .take { display: grid; grid-template-columns: 190px 1fr; gap: 16px; align-items: center; margin-top: 18px; }
+  .take img { display: block; width: 100%; height: auto; border: var(--bw) solid var(--ink); border-radius: 12px; background: #fff; }
+  .links { display: grid; gap: 10px; }
+  .links .btn { font-size: 17px; padding: 10px 20px; }
+  /* ===== 页底 ===== */
+  .pager { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: var(--bw) solid var(--ink); background: var(--paper); }
+  .pager .hint { font-size: 13px; color: var(--ink2); text-align: center; }
+  /* ===== 窄屏 ===== */
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .card { padding: 20px 16px 22px; }
+    h1 { font-size: 25px; }
+    .brand { font-size: 16px; }
+    .pageno, .pager .hint { display: none; }
+    .figs, .board { grid-template-columns: 1fr; }
+    .gest, .how, .row { grid-template-columns: 1fr; }
+    .hero { grid-template-columns: 1fr; }
+    .steps, .flow { grid-template-columns: repeat(2, 1fr); }
+    .take { grid-template-columns: 1fr; }
+    .take img { max-width: 200px; margin: 0 auto; }
+    .ev { flex-wrap: wrap; }
+    .ev .btn { margin-left: 46px; }
+    .btn { font-size: 17px; padding: 11px 20px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="brand" id="brand"></span>
+  <nav class="stages" id="stages" aria-label="stages"></nav>
+  <div class="tools">
+    <span class="pageno" id="pageNo"></span>
+    <button class="tool" id="btnLang" type="button"></button>
+    <button class="tool" id="btnReset" type="button"></button>
+  </div>
+  <div class="progress"><i id="prog"></i></div>
+</header>
+<main class="wrap"><article class="card" id="app"></article></main>
+<footer class="pager">
+  <button class="btn ghost" id="btnPrev" type="button"></button>
+  <span class="hint" id="kbdHint"></span>
+  <button class="btn" id="btnNext" type="button"></button>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  /* ===== 链接：在线版用网址，离线版（file:// 打开）用同一文件夹里的文件 ===== */
+  var ONLINE = {
+    game: 'https://wcnepijankfz.doubao.link/app/app_17k7v2jknjf',
+    runner: 'https://wcnepijankfz.doubao.link/app/app_17kh1prtkx4',
+    ai: 'https://sensecraft.seeed.cc/'
+  };
+  var LOCAL = { game: '举手施法_游戏_v0.4.html', runner: '举手施法_手势运行器_v0.1.html' };
+  function link(k) { return (location.protocol === 'file:' && LOCAL[k]) ? LOCAL[k] : ONLINE[k]; }
+
+  /* ===== 文案：中英一一对应（回归时会核对两边的键） ===== */
+  var I18N = {
+    zh: {
+      appName: '举手施法', docName: '学员手册', prev: '上一屏', next: '下一步', stuck: '卡住了怎么办', langBtn: 'EN', reset: '重新开始',
+      resetAsk: '清掉这台电脑上的进度，从第 1 屏重新开始？', kbd: '键盘 → 和 ← 也可以翻页',
+      start: '开始', resume: '接着上次：第 {n} 屏', startOver: '重新开始', coverTip: '建议把手册窗口放在屏幕一侧，窄一点，右边留给要操作的页面。',
+      stage: '第 {n} 关', cleared: '第 {n} 关过了', milestone: '里程碑', hour: '2 小时 · 4 关', page: '第 {n} / 22 屏',
+      evS1Ok: '你已确认：看到了摄像头拍到的画面。',
+      evLabelsOk: '已核对：板子里有 {n} 个手势：{list}', evLabelsWait: '游戏连上板子后，这里会自动显示核对结果。',
+      evS2Labels: '已核对：板子里存着 {n} 个手势：{list}', evS2Ok: '你已确认：模型已经部署到板子。',
+      evS3Ok: '这一局你是「{title}」，打到第 {wave} 波，得分 {score}。', evS3Sub: '你是「{title}」，打到第 {wave} 波', evS3Sub0: '施法者',
+      evS4Ok: '你的游戏已经收到手势：{list}。', evS4OkBtn: '你的游戏能响应手势按钮。连上板子，用你自己的手势再试一次。',
+      evManual: '我做完了', evManualHint: '自动核对的结果还没出现，点一下也可以过关。',
+      evManualOk: '你已确认：这一关做完了。',
+      s3Title: '第三关过了', s3Sub: '施法者', s4Line: '你的游戏已经收到过手势，收到的手势会显示在这里。',
+      capBoard: '左：示意图，① 是摄像头。右：实物。', capConnect: '第一步右边：上面选设备 XIAO ESP32S3 Sense，再点「连接」。', capSerial: '浏览器会弹出这个窗口：先点一下板子的名字，再点「连接」。',
+      capDisconnect: '连上板子后，按钮会变成红色的「断开连接」。点它就断开。', capCollect: '点铅笔图标改类别名；拍完后，名字下面一行会显示样本数量。', capRecord: '连上板子后，按住「按住即可录制」拍照。',
+      capTrain: '第二步：下拉框选 XIAO ESP32S3 Sense，点「开始训练」。', capDeploy: '训练完成后，第三步里你的模型下面有这一排按钮，点「部署到设备」。', capAddClass: '类别不够时，点「添加类别」加一个。', capGame: '游戏左下角的「设置」面板：输入来源选「USB 串口」，再点「连接板子」。', capRunner: '手势运行器的第 2、3 步：贴入代码点「运行」，再用按钮或板子测试。', capRunnerPrompt: '手势运行器的第 1 步：想改玩法就改「玩法」「画面」两行，然后点「复制提示词」。',
+      gRaise: '举手', gPush: '推掌', gFist: '握拳', gRaiseRole: '保持＝蓄力', gPushRole: '推一下＝释放', gFistRole: '握紧＝护盾和大招',
+      s1: '准备', s1Full: '让板子看见你', s2: '教它认手势', s3: '施法通关', s4: '做你自己的游戏',
+      st1: '复制提示词', st2: '交给 AI', st3: '贴回代码', st4: '连板子试玩',
+      f1: '拍照', f2: '训练', f3: '部署', f4: '识别', howTitle: '它是怎么认手势的',
+      openGame: '打开游戏', openRunner: '打开手势运行器', openAi: '打开 SenseCraft AI',
+      backPeek: '回到第 {n} 屏', gCharge: '举手', gRelease: '推掌', gBlock: '握拳', times: '{n} 次'
+    },
+    en: {
+      appName: 'Raise & Cast', docName: 'Learner handbook', prev: 'Back', next: 'Next', stuck: 'Stuck?', langBtn: '中文', reset: 'Restart',
+      resetAsk: 'Clear the progress on this computer and start again from screen 1?', kbd: 'You can also turn pages with → and ←',
+      start: 'Start', resume: 'Resume at screen {n}', startOver: 'Start over', coverTip: 'Keep this handbook in a narrow window on one side of your screen. Leave the other side for the pages you will work in.',
+      stage: 'Stage {n}', cleared: 'Stage {n} cleared', milestone: 'Milestone', hour: '2 hours · 4 stages', page: 'Screen {n} of 22',
+      evS1Ok: 'You confirmed: you can see the camera picture.',
+      evLabelsOk: 'Checked: the board knows {n} gestures: {list}', evLabelsWait: 'Connect the board in the game and the check will appear here.',
+      evS2Labels: 'Checked: the board has {n} gestures saved: {list}', evS2Ok: 'You confirmed: the model is deployed to the board.',
+      evS3Ok: 'This round you were "{title}". You reached wave {wave} with {score} points.', evS3Sub: 'You are "{title}", reached wave {wave}', evS3Sub0: 'Caster',
+      evS4Ok: 'Your game has received gestures: {list}.', evS4OkBtn: 'Your game responds to the gesture buttons. Connect the board and try your own gestures.',
+      evManual: 'I did it', evManualHint: 'The automatic check has not appeared yet. Tap the button to continue.',
+      evManualOk: 'You confirmed: this stage is done.',
+      s3Title: 'Stage 3 cleared', s3Sub: 'Caster', s4Line: 'Your game has received gestures. They are listed here.',
+      capBoard: 'Left: diagram, ① is the camera. Right: the real board.', capConnect: 'On the right of Step 1: choose XIAO ESP32S3 Sense, then click "Connect".', capSerial: 'The browser asks which port to use. Click your board in the list, then click "Connect".',
+      capDisconnect: 'Once connected, this button reads "Disconnect". Click it to disconnect.', capCollect: 'Click the pencil icon to rename a class. After capturing, the line under the name shows the sample count.', capRecord: 'Press and hold "Hold to Record" to capture. The button is grey here because no board was connected for this screenshot.',
+      capTrain: 'Step 2: choose XIAO ESP32S3 Sense in the drop-down, then click "Start Training".', capDeploy: 'After training, this row of buttons sits under your model in Step 3. Click "Deploy to device".', capAddClass: 'Need another class? Click "Add a Class".', capGame: 'The "设置" (Settings) panel at the bottom left of the game: choose "USB 串口" (USB serial), then click "连接板子" (Connect board).', capRunner: 'Steps 2 and 3 of the Gesture Runner: paste the code and click "运行" (Run), then test with the buttons or the board.', capRunnerPrompt: 'Step 1 of the Gesture Runner: to change the game, edit the "玩法" (gameplay) and "画面" (look) lines, then click "复制提示词" (Copy prompt).',
+      gRaise: 'Raise', gPush: 'Push', gFist: 'Fist', gRaiseRole: 'hold = charge', gPushRole: 'push = release', gFistRole: 'hold = shield and meteor',
+      s1: 'Get ready', s1Full: 'Let the board see you', s2: 'Teach it gestures', s3: 'Cast spells', s4: 'Make your own game',
+      st1: 'Copy the prompt', st2: 'Give it to an AI', st3: 'Paste the code', st4: 'Play with the board',
+      f1: 'Capture', f2: 'Train', f3: 'Deploy', f4: 'Recognise', howTitle: 'How it reads gestures',
+      openGame: 'Open the game', openRunner: 'Open the Gesture Runner', openAi: 'Open SenseCraft AI',
+      backPeek: 'Back to screen {n}', gCharge: 'raise', gRelease: 'push', gBlock: 'fist', times: '{n} times'
+    }
+  };
+
+  var STAGES = [
+    { n: 1, start: 2, end: 6 }, { n: 2, start: 7, end: 12 }, { n: 3, start: 13, end: 17 }, { n: 4, start: 18, end: 21 }
+  ];
+  var GNAME = { charge: 'gCharge', release: 'gRelease', block: 'gBlock' };
+  var TOTAL = 22;
+
+  /* ===== 22 屏。每屏：zh / en 的键必须一致；acts 是动作；stuck 是「卡住了怎么办」；adv 是页底「下一步」执行的动作 ===== */
+  var S = [
+    { id: 1, type: 'cover', adv: null,
+      zh: { title: '今天你要做的事', lines: ['两小时后，你会带着一块认得你手势的板子离开。', '先教它认三个手势，再用它施法打怪。', '学得快，还可以用 AI 做一个你自己的游戏。'] },
+      en: { title: 'What you will do today', lines: ['In two hours you will leave with a board that recognises your hand gestures.', 'First you teach it three gestures, then you cast spells to fight monsters.', 'If you are quick, you can use AI to make a game of your own.'] } },
+
+    { id: 2, st: 0, type: 'stage', adv: 'next', figs: [],
+      zh: { title: '让板子看见你', lines: ['这一小段做三件事：插板子、登录 SenseCraft AI、连上板子。', '做完的标志：屏幕上出现摄像头拍到的画面。', '卡住了，点开「卡住了怎么办」，或者举手。'] },
+      en: { title: 'Let the board see you', lines: ['Three things here: plug in the board, sign in to SenseCraft AI, and connect the board.', 'You are done when you see the camera picture on screen.', 'If you get stuck, open "Stuck?" or raise your hand.'] } },
+
+    { id: 3, st: 0, type: 'step', adv: 'next', figs: ['board'],
+      zh: { title: '认识你手里的板子', lines: ['这块小板子叫 XIAO ESP32S3 Sense，① 号位置是摄像头。', '用 USB 线把它接到你的电脑。', '它不用电池，电脑供电就能用。'] },
+      en: { title: 'Meet your board', lines: ['This small board is the XIAO ESP32S3 Sense. ① marks the camera.', 'Connect it to your computer with the USB cable.', 'It needs no battery: the computer powers it.'] } },
+
+    { id: 4, st: 0, type: 'step', adv: 'next', figs: [],
+      acts: [{ t: 'url', k: 'ai' }],
+      zh: { title: '登录 SenseCraft AI', lines: ['点「打开 SenseCraft AI」，它会在新的标签页打开。', '用你的账号登录；没有账号就点注册。', '登录后回到这个手册，点「下一步」。'] },
+      en: { title: 'Sign in to SenseCraft AI', lines: ['Click "Open SenseCraft AI". It opens in a new tab.', 'Sign in with your account, or sign up if you do not have one.', 'Come back to this handbook and click "Next".'] } },
+
+    { id: 5, st: 0, type: 'step', adv: 'confirm:sawCam', figs: ['connect', 'serial'],
+      acts: [{ t: 'confirm', k: 'sawCam', zh: '我看到画面了', en: 'I can see the picture' }],
+      zh: { title: '连接板子', lines: ['进入「训练」页，选「图像分类检测」。第一步右边选择设备：XIAO ESP32S3 Sense。', '点「连接」。浏览器弹出窗口后，点一下你的板子，再点「连接」。', '连上以后，页面会出现摄像头拍到的画面，按钮变成「断开连接」。'] },
+      en: { title: 'Connect the board', lines: ['Open the "Training" page and choose "Image Classification Detection". On the right of Step 1, choose the device: XIAO ESP32S3 Sense.', 'Click "Connect". When the browser asks, click your board, then click "Connect".', 'When connected, the camera picture appears and the button reads "Disconnect".'] },
+      stuck: [['电脑上没有能插的口', '找工作人员拿转接头。'], ['界面是英文的', '点右上角的语言菜单（写着 English），选「中文简体」。'], ['点了「连接」，列表里没有板子', '换一根能传数据的 USB 线，或换一个 USB 口；浏览器用 Chrome 或 Edge。'], ['提示串口被占用', '关掉已经连着这块板子的网页（游戏、手势运行器），再点「连接」。'], ['连上了，画面是黑的', '摄像头排线可能松了，举手换一块备用板。'], ['注册后收不到邮件', '查看垃圾邮件；还不行就换一个邮箱注册。']],
+      stuckEn: [['No port on my computer for the cable', 'Ask the staff for an adapter.'], ['The page is in Chinese', 'Open the language menu at the top right (中文简体) and choose "English".'], ['I clicked "Connect" but my board is not in the list', 'Try a USB cable that carries data, or another USB port. Use Chrome or Edge.'], ['It says the serial port is busy', 'Close the pages already using this board (the game, the Gesture Runner), then click "Connect".'], ['Connected, but the picture is black', 'The camera cable may be loose. Raise your hand for a spare board.'], ['No email after signing up', 'Check the spam folder. If it still does not arrive, sign up with another email address.']] },
+
+    { id: 6, st: 0, type: 'milestone', ev: 1, adv: 'next', flow: true,
+      zh: { title: '板子能看见你了', lines: ['摄像头把画面变成数字，板子根据这些数字来认手势。', '板子现在还不认识你的手，下一关教它。'], next: '进入第二关：教它认手势' },
+      en: { title: 'The board can see you', lines: ['The camera turns the picture into numbers. The board reads your gestures from those numbers.', 'It does not know your hand yet. You will teach it in the next stage.'], next: 'Stage 2: Teach it gestures' } },
+
+    { id: 7, st: 1, type: 'stage', adv: 'next', figs: ['gest3'],
+      zh: { title: '教它认三个手势', lines: ['要教它三个手势：举手、推掌、握拳。', '每个手势拍一组照片，它会从照片里学。', '做完的标志：模型存进了板子，对着摄像头做手势，它能认出来。'], start: '开始采集' },
+      en: { title: 'Teach it three gestures', lines: ['You will teach it three gestures: raise, push and fist.', 'You take a set of photos of each gesture. It learns from the photos.', 'You are done when the model is saved on the board and it recognises your gestures.'], start: 'Start collecting' } },
+
+    { id: 8, st: 1, type: 'step', adv: 'next', figs: [['gestRaise', 'collect'], 'record'],
+      zh: { title: '拍「举手」的照片', lines: ['手臂举到头的一侧，手掌张开，保持住。', '点第一个类别名字旁的铅笔图标，把名字改成 charge。', '按住「按住即可录制」，慢慢转动手腕、换远近，松开后不少于 40 张。'] },
+      en: { title: 'Photos of "raise"', lines: ['Raise your arm beside your head, palm open, and hold it.', 'Click the pencil icon next to the first class and rename it charge.', 'Press and hold "Hold to Record". Slowly turn your wrist and move nearer and further. Release when you have at least 40 photos.'] },
+      stuck: [['找不到按钮', '看右边的截图，红框就是按钮的位置。'], ['拍到的不是板子的画面', '点第一步右边的图像输入源下拉框，换成你的板子。'], ['不知道照片够不够', '每个手势至少 40 张，远近和角度都要有。'], ['类别名字改不了', '保持默认名字也可以。到游戏设置里，把三个手势的类别名依次改成 0、1、2。']],
+      stuckEn: [['I cannot find the button', 'Look at the screenshots: the red frame marks the button.'], ['The picture is not from the board', 'Use the source drop-down on the right and switch to your board.'], ['I am not sure I have enough photos', 'At least 40 per gesture, with different distances and angles.'], ['I cannot rename the class', 'Keep the default names. Later, in the game settings, set the three gesture names to 0, 1 and 2.']] },
+
+    { id: 9, st: 1, type: 'step', adv: 'next', figs: [['gestPush', 'gestFist'], 'addClass'],
+      zh: { title: '拍「推掌」和「握拳」的照片', lines: ['推掌：手掌朝着摄像头往前推，放在脸的正前方；第二个类别改名为 release。', '握拳：五指握紧，举在胸前；第三个类别改名为 block。', '类别不够就点「添加类别」。三个手势要差别大。'] },
+      en: { title: 'Photos of "push" and "fist"', lines: ['Push: palm towards the camera, in front of your face. Rename the second class release.', 'Fist: close your hand and hold it at your chest. Rename the third class block.', 'Click "Add a Class" if you need another class. Make the three gestures clearly different.'] } },
+
+    { id: 10, st: 1, type: 'step', adv: 'next', figs: [['train', 'deploy']],
+      acts: [{ t: 'peek', zh: '等待时先看：三个手势怎么用', en: 'While you wait: how to use the gestures' }],
+      zh: { title: '训练，并存进板子', lines: ['第二步的下拉框选 XIAO ESP32S3 Sense，点「开始训练」。', '训练要几分钟，这段时间可以先看第 15 屏：三个手势怎么用。', '训练完成后，在第三步点「部署到设备」，弹出窗口点「确认」，再选一次你的板子，等 1 到 3 分钟。'] },
+      en: { title: 'Train, then save it to the board', lines: ['In Step 2, choose XIAO ESP32S3 Sense from the drop-down and click "Start Training".', 'Training takes a few minutes. Meanwhile you can peek at screen 15: how to use the gestures.', 'When training finishes, click "Deploy to device" in Step 3, then "Confirm" and pick your board again. Wait 1 to 3 minutes.'] },
+      stuck: [['点了「开始训练」没有反应', '检查三个类别都有照片，并且第二步的设备选的是 XIAO ESP32S3 Sense。'], ['训练很慢', '正常，等几分钟，这段时间去看第 15 屏。'], ['部署失败', '按提示点「连接」并选你的板子。提示串口被占用时，先回到训练页点「断开连接」，再重新部署。'], ['想把模型留在账号里', '点「保存到SenseCraft」。']],
+      stuckEn: [['Nothing happens after "Start Training"', 'Check that all three classes have photos and that Step 2 uses XIAO ESP32S3 Sense.'], ['Training is slow', 'That is normal. Wait a few minutes and read screen 15.'], ['Deployment failed', 'Click "Connect" when asked and pick your board. If it says the serial port is busy, go back to the training page, click "Disconnect", then deploy again.'], ['I want to keep the model in my account', 'Click "Save to SenseCraft".']] },
+
+    { id: 11, st: 1, type: 'step', adv: 'confirm:deployed', figs: [],
+      acts: [{ t: 'confirm', k: 'deployed', zh: '部署完成', en: 'Deployed' }],
+      zh: { title: '试一试你的模型', lines: ['部署完成后，对着摄像头依次做三个手势。', '画面上的百分比就是「把握」，越高表示它越确定。', '哪个手势把握低，就回去给那个手势多拍几张，再训练一次。'] },
+      en: { title: 'Try your model', lines: ['After deployment, make the three gestures one by one in front of the camera.', 'The percentage is the confidence. Higher means more certain.', 'If one gesture scores low, take more photos of it and train again.'] },
+      stuck: [['画面上没有框和百分比', '确认板子还连着（按钮显示「断开连接」），人离摄像头一臂左右。'], ['三个手势的把握都低', '光线太暗或手离得太近。换个位置再试。']],
+      stuckEn: [['No box or percentage on screen', 'Make sure the board is still connected (the button reads Disconnect) and sit about an arm away from the camera.'], ['All three gestures score low', 'The light may be too dim or your hand too close. Try another position.']] },
+
+    { id: 12, st: 1, type: 'milestone', ev: 2, adv: 'next',
+      acts: [{ t: 'goto', n: 13, zh: '还没训练好？先用备用板玩', en: 'Not working yet? Play with a spare board', ghost: true }],
+      zh: { title: '板子认得你的三个手势', lines: ['它学会的是你的手。换一个人来，把握会下降，这是正常的。', '接下来带上它去施法。'], next: '进入第三关：施法通关' },
+      en: { title: 'The board knows your three gestures', lines: ['It learned your hand. Someone else\'s hand will score lower. That is normal.', 'Now take it into battle.'], next: 'Stage 3: Cast spells' } },
+
+    { id: 13, st: 2, type: 'stage', adv: 'next', figs: [],
+      zh: { title: '施法通关', lines: ['接下来打开游戏，用你的手势施法。', '三件事：打开游戏、连接板子、打完一局。', '注意：连游戏之前，先在 SenseCraft AI 里断开连接。'], start: '开始施法' },
+      en: { title: 'Cast spells', lines: ['Open the game and cast spells with your gestures.', 'Three things: open the game, connect the board, finish one round.', 'Before connecting in the game, disconnect in SenseCraft AI.'], start: 'Start casting' } },
+
+    { id: 14, st: 2, type: 'step', adv: 'next', figs: ['gameSet', 'disconnect'], ev: 'labels',
+      acts: [{ t: 'url', k: 'game' }],
+      zh: { title: '打开游戏，连接板子', lines: ['点「打开游戏」，它会在新的标签页打开。', '回到 SenseCraft AI，点「断开连接」。', '在游戏左下角点「设置」（或按键盘 T），输入来源选「USB 串口」，再点「连接板子」，选择你的板子。'] },
+      en: { title: 'Open the game and connect the board', lines: ['Click "Open the game". It opens in a new tab.', 'Go back to SenseCraft AI and click "Disconnect".', 'In the game, click "设置" (Settings) at the bottom left (or press T), choose "USB 串口" (USB serial), then click "连接板子" (Connect board) and pick your board.'] },
+      stuck: [['游戏连不上板子', '先在 SenseCraft AI 里点「断开连接」，再回游戏点「连接板子」。'], ['游戏打不开', '用 U 盘里的游戏文件，或者举手。']],
+      stuckEn: [['The game cannot connect to the board', 'Click Disconnect in SenseCraft AI first, then "连接板子" in the game.'], ['The game does not open', 'Open the game file from the USB stick, or raise your hand.']] },
+
+    { id: 15, st: 2, type: 'how', adv: 'next', figs: [],
+      acts: [{ t: 'back', zh: '回到第 {n} 屏', en: 'Back to screen {n}', peekOnly: true }],
+      zh: { title: '三个手势怎么用', next: '去，打完一局', cards: [['举手并保持', '蓄力。蓄得越久，法术越强；蓄到 2.8 秒会炸到自己。'], ['推掌', '释放。'], ['握拳', '护盾。握紧 1.2 秒放出陨星大招，砸中场上所有怪物，之后要等 18 秒。']] },
+      en: { title: 'How to use the three gestures', next: 'Go and finish a round', cards: [['Raise and hold', 'Charge. The longer you hold, the stronger the spell. At 2.8 s it blows up on you.'], ['Push', 'Release.'], ['Fist', 'Shield. Hold 1.2 s for a meteor strike that hits every monster. Then wait 18 s.']] } },
+
+    { id: 16, st: 2, type: 'step', adv: 'next', figs: [],
+      acts: [{ t: 'url', k: 'game', ghost: true }, { t: 'next', zh: '我打完一局了', en: 'I finished a round' }],
+      zh: { title: '打完一局', lines: ['一局有四波，最后一波是暗影领主。', '打完会得到一张施法者卡；打倒暗影领主，称号是「暗影克星」。', '填上昵称，点「保存卡片」。'] },
+      en: { title: 'Finish a round', lines: ['A round has four waves. The last one is the Shadow Lord.', 'You get a caster card at the end. Beat the Shadow Lord for the title "暗影克星".', 'Type a nickname and click "保存卡片" (Save card).'] },
+      stuck: [['一直显示「没看见手」', '人离摄像头一臂左右，别背对着窗户，把手放到画面中间。'], ['法球自己炸了', '蓄到 2 秒左右就推掌，不要等到蓄满。'], ['推掌没有反应', '在游戏设置里把「推掌算数的最低把握」调低一点，比如从 0.45 到 0.35。'], ['没举手就自己开始蓄力', '在游戏设置里把「犹豫线」调高一点，比如从 0.55 到 0.65。'], ['想再打一局', '在结算卡片上点「再来一局」。']],
+      stuckEn: [['It keeps saying "没看见手" (no hand seen)', 'Sit about an arm away from the camera, do not stand with a window behind you, and keep your hand in the middle of the picture.'], ['The orb blew up by itself', 'Push at about 2 seconds. Do not wait until it is full.'], ['Push does nothing', 'In the game settings, lower "推掌算数的最低把握" a little, for example from 0.45 to 0.35.'], ['It starts charging before I raise my hand', 'In the game settings, raise "犹豫线" a little, for example from 0.55 to 0.65.'], ['I want another round', 'Click "再来一局" (Play again) on the result card.']] },
+
+    { id: 17, st: 2, type: 'milestone', ev: 3, adv: 'next',
+      acts: [{ t: 'goto', n: 22, zh: '今天先到这里', en: 'Stop here for today', ghost: true }],
+      zh: { title: '第三关过了', lines: ['这张卡上的每个数字，都是你刚才用手势打出来的。', '想再试，回游戏点「再来一局」，成绩会更新。', '接下来，用 AI 做一个你自己的游戏。'], next: '进入第四关：做你自己的游戏' },
+      en: { title: 'Stage 3 cleared', lines: ['Every number on your card came from your gestures.', 'To try again, click "再来一局" (Play again) in the game. Your result will update.', 'Next, make a game of your own with AI.'], next: 'Stage 4: Make your own game' } },
+
+    { id: 18, st: 3, type: 'stage', adv: 'next', figs: ['steps'],
+      zh: { title: '做你自己的游戏', lines: ['用你常用的 AI（豆包、WorkBuddy 等）做一个游戏。', '你给它一段提示词，它给你游戏代码。', '把手势接进去，用你刚才训练的模型来玩。'], start: '开始' },
+      en: { title: 'Make your own game', lines: ['Use the AI you know (Doubao, WorkBuddy and others) to make a game.', 'You give it a prompt. It gives you game code.', 'Hook up the gestures and play with the model you just trained.'], start: 'Start' } },
+
+    { id: 19, st: 3, type: 'step', adv: 'next', figs: ['runnerPrompt'],
+      acts: [{ t: 'url', k: 'runner' }],
+      zh: { title: '给 AI 一段提示词', lines: ['打开手势运行器，点「复制提示词」。', '把提示词粘贴给你常用的 AI；想改玩法，先改「玩法」「画面」两行。', 'AI 给出代码后，全部复制。'] },
+      en: { title: 'Give the AI a prompt', lines: ['Open the Gesture Runner and click "复制提示词" (Copy prompt).', 'Paste the prompt into your AI. To change the game, edit the "玩法" (gameplay) and "画面" (look) lines first.', 'When the AI returns the code, copy all of it.'] },
+      stuck: [['AI 给的不是完整代码', '回它一句：「请给出一个完整的 HTML 文件。」'], ['没有常用的 AI', '举手，工作人员帮你找一个。']],
+      stuckEn: [['The AI did not give complete code', 'Reply: "Please give me one complete HTML file."'], ['I do not have an AI to use', 'Raise your hand and the staff will find one for you.']] },
+
+    { id: 20, st: 3, type: 'step', adv: 'next', figs: ['runner'],
+      acts: [{ t: 'url', k: 'runner' }],
+      zh: { title: '运行你的游戏', lines: ['回到手势运行器，把代码粘贴进去，点「运行」。', '点「连接板子」，用你的手势玩。', '没有板子也能用「举手」「推掌」「握拳」三个按钮测试。'] },
+      en: { title: 'Run your game', lines: ['Back in the Gesture Runner, paste the code and click "运行" (Run).', 'Click "连接板子" (Connect board) and play with your gestures.', 'No board? Test with the three buttons: "举手", "推掌" and "握拳".'] },
+      stuck: [['运行器提示出错', '点「复制修改请求」，粘贴给 AI，把它改好的代码再贴回来。'], ['游戏能打开，手势没反应', '先按三个测试按钮；按钮能动，再点「连接板子」。'], ['想换一种玩法', '改运行器里的「玩法」「画面」两行，重新复制提示词。'], ['时间不够', '点「载入示例」，直接连板子试玩。']],
+      stuckEn: [['The Gesture Runner shows an error', 'Click "复制修改请求" (Copy fix request), paste it to the AI, then paste the fixed code back.'], ['The game opens but ignores gestures', 'Press the three test buttons first. If they work, click "连接板子".'], ['I want a different game', 'Edit the "玩法" and "画面" lines in the Gesture Runner and copy the prompt again.'], ['I am running out of time', 'Click "载入示例" (Load example) and play with the board right away.']] },
+
+    { id: 21, st: 3, type: 'milestone', ev: 4, adv: 'next', dynamic: true,
+      zh: { title: '你做出了一个手势游戏', lines: ['{s4line}', '让身边的人试玩一下。'], next: '去收尾' },
+      en: { title: 'You made a gesture game', lines: ['{s4line}', 'Let the people next to you try it.'], next: 'Wrap up' } },
+
+    { id: 22, type: 'step', adv: null, figs: ['take'],
+      zh: { title: '带走', lines: ['扫这个二维码，随时回到这份手册。', '游戏、手势运行器和提示词都在这里，回家也能接着做。', '课后会发一份 3 题的小问卷：哪里最有趣，哪里卡住了。'] },
+      en: { title: 'Take it home', lines: ['Scan the QR code to come back to this handbook at any time.', 'The game, the Gesture Runner and the prompt are all here. Keep going at home.', 'After class you will get a 3-question survey: what was fun, and where you got stuck.'] } }
+  ];
+
+  /* ===== 进度：只存在这台电脑上 ===== */
+  var KEY = 'jssf_hb_v1', TAB = 'jssf_tab', EVK = ['jssf_labels', 'jssf_result', 'runner_run'];
+  var st = {}, cur = 1, resumeAt = 0, opened = {};
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; } catch (e) { return {}; } }
+  function save() { st.screen = cur; st.lang = lang; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 存不了也不影响使用 */ } }
+  function clearEv() { for (var i = 0; i < EVK.length; i++) { try { localStorage.removeItem(EVK[i]); } catch (e) { /* 忽略 */ } } }
+  function sameTab() { try { var v = sessionStorage.getItem(TAB); if (!v) { sessionStorage.setItem(TAB, '1'); return false; } return true; } catch (e) { return false; } }
+  var wasSameTab = sameTab();
+
+  st = load();
+  var q = /[?&]lang=(en|zh)\b/.exec(location.search);
+  var lang = (q && q[1]) || st.lang || 'zh';
+  if (!I18N[lang]) lang = 'zh';
+  // 同一个标签页里刷新：回到原来那一屏。新打开一个标签页：从封面开始，并提供「接着上次」
+  var fresh = st.t0 && (Date.now() - st.t0 < 6 * 3600e3);
+  if (fresh && st.screen > 1 && st.screen <= TOTAL) {
+    if (wasSameTab) cur = st.screen; else resumeAt = st.screen;
+  } else if (!fresh) { st = { lang: lang }; }
+
+  function T(k) { return I18N[lang][k]; }
+  function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o && o[k] != null ? o[k] : m; }); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function L(scr, k) { var v = scr[lang][k]; return Array.isArray(v) ? v : [v]; }
+  // 素材占位符写成字面量，build_handbook.py 才能把图片内联进来
+  var IMGS = {
+    mage_idle: '__IMG_mage_idle__', mage_charge: '__IMG_mage_charge__', mage_release: '__IMG_mage_release__',
+    hand_raise: '__IMG_hand_raise__', hand_push: '__IMG_hand_push__', hand_fist: '__IMG_hand_fist__',
+    pose_raise: '__IMG_pose_raise__', pose_push: '__IMG_pose_push__', pose_fist: '__IMG_pose_fist__',
+    board_illu: '__IMG_board_illu__', board_photo: '__IMG_board_photo__',
+    scai_connect: '__IMG_scai_connect__', scai_serial: '__IMG_scai_serial__', scai_disconnect: '__IMG_scai_disconnect__',
+    scai_collect: '__IMG_scai_collect__', scai_record: '__IMG_scai_record__', scai_train: '__IMG_scai_train__', scai_deploy: '__IMG_scai_deploy__', scai_addclass: '__IMG_scai_addclass__',
+    // 中文界面截图：中文手册优先用这些，文件名是在英文名后面加 _zh
+    scai_connect_zh: '__IMG_scai_connect_zh__', scai_serial_zh: '__IMG_scai_serial_zh__', scai_disconnect_zh: '__IMG_scai_disconnect_zh__', scai_collect_zh: '__IMG_scai_collect_zh__',
+    scai_record_zh: '__IMG_scai_record_zh__', scai_train_zh: '__IMG_scai_train_zh__', scai_deploy_zh: '__IMG_scai_deploy_zh__', scai_addclass_zh: '__IMG_scai_addclass_zh__',
+    game_settings: '__IMG_game_settings__', runner_panel: '__IMG_runner_panel__', runner_prompt: '__IMG_runner_prompt__'
+  };
+  function img(name) {
+    var zh = lang === 'zh' ? name + '_zh' : '';
+    // 占位符在源码里是字面量，构建时才换成图片，所以这里按「不是空串」判断有没有这张图
+    if (zh && IMGS[zh]) return IMGS[zh];
+    return IMGS[name] || '';
+  }
+
+  /* ===== 证据：游戏和手势运行器写在本机存储里，手册只读 ===== */
+  function readEv() {
+    var e = { labels: null, result: null, run: null };
+    try {
+      var raw = localStorage.getItem('jssf_labels'), v = raw ? JSON.parse(raw) : null;
+      // 现在的游戏和手势运行器写的是 { t: 写入时间, labels: [...] }；最早的游戏写的是数组
+      var a = Array.isArray(v) ? v : (v && Array.isArray(v.labels) ? v.labels : null);
+      // 只认这一场的：带时间的看时间，不带的（旧格式）和开始时记下的那份比
+      var fresh = Array.isArray(v) ? raw !== st.labSnap : !!(v && (!v.t || !st.t0 || v.t >= st.t0));
+      if (a && a.length && fresh) e.labels = a.map(String);
+    } catch (err) { /* 忽略 */ }
+    function obj(k) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return (v && typeof v === 'object' && (!v.t || !st.t0 || v.t >= st.t0)) ? v : null; } catch (err) { return null; } }
+    e.result = obj('jssf_result'); e.run = obj('runner_run');
+    return e;
+  }
+  function passed(i) {
+    var e = readEv();
+    if (i === 1) return !!(st.sawCam || (st.manual && st.manual.s1));
+    if (i === 2) return !!((e.labels && e.labels.length >= 3) || st.deployed || (st.manual && st.manual.s2));
+    if (i === 3) return !!(e.result || (st.manual && st.manual.s3));
+    return !!(e.run || (st.manual && st.manual.s4));
+  }
+
+  /* ===== 页面片段 ===== */
+  function linesHTML(scr) {
+    var a = L(scr, 'lines'), i, out = '<ol class="lines">';
+    for (i = 0; i < a.length; i++) out += '<li><span class="n">' + (i + 1) + '</span><span class="tx">' + fmt(esc(a[i]), lineVars(scr)) + '</span></li>';
+    return out + '</ol>';
+  }
+  function lineVars(scr) {
+    var e = readEv(), v = {};
+    if (scr.ev === 4) v.s4line = e.run ? fmt(T('evS4Ok'), { list: runList(e.run) }) : T('s4Line');
+    return v;
+  }
+  function gLabel(k) { return T(GNAME[k] || 'gBlock'); }
+  function runList(r) {
+    var out = [], k, c = r.cnt || {};
+    for (k in c) { if (c[k]) out.push(gLabel(k) + ' ' + fmt(T('times'), { n: c[k] })); }
+    return out.length ? out.join(lang === 'zh' ? '、' : ', ') : (r.last ? gLabel(r.last) : '');
+  }
+  function stuckHTML(scr) {
+    if (!scr.stuck) return '';
+    var a = (lang === 'en' && scr.stuckEn) ? scr.stuckEn : scr.stuck, i, out = '<details class="stuck" data-key="s' + scr.id + '"' + (opened['s' + scr.id] ? ' open' : '') + '><summary><span>' + T('stuck') + '</span></summary><ul>';
+    for (i = 0; i < a.length; i++) out += '<li><span class="sym">' + esc(a[i][0]) + '</span><span class="fix">' + esc(a[i][1]) + '</span></li>';
+    return out + '</ul></details>';
+  }
+  function actHTML(a, scr) {
+    var label = a[lang] || (a.t === 'next' ? T('next') : a.t === 'start' ? (scr && scr[lang].start) || T('start') : a.t === 'resume' ? fmt(T('resume'), { n: resumeAt }) : a.t === 'url' ? T('open' + a.k.charAt(0).toUpperCase() + a.k.slice(1)) : a.t === 'back' ? fmt(a[lang] || T('backPeek'), { n: st.peek || 10 }) : T('next'));
+    var cls = 'btn' + (a.ghost ? ' ghost' : '') + (a.t === 'url' ? ' white' : '');
+    return '<button class="' + cls + '" type="button" data-act="' + a.t + (a.k ? ':' + a.k : '') + '"' + (a.n ? ' data-n="' + a.n + '"' : '') + '>' + esc(fmt(label, { n: a.t === 'back' ? (st.peek || 10) : (a.n || resumeAt) })) + '</button>';
+  }
+  function actsHTML(scr) {
+    var a = scr.acts ? scr.acts.slice() : [], i, out = '';
+    // 开始页、里程碑页、「怎么用」页的主按钮就是「下一屏」，文案写在 next / start 里
+    if (scr.type === 'stage') a.unshift({ t: 'next', zh: scr.zh.start, en: scr.en.start });
+    if (scr.type === 'milestone' || scr.type === 'how') a.unshift({ t: 'next', zh: scr.zh.next, en: scr.en.next });
+    for (i = 0; i < a.length; i++) {
+      if (a[i].peekOnly && !st.peek) continue;
+      out += actHTML(a[i], scr);
+    }
+    return out ? '<div class="acts">' + out + '</div>' : '';
+  }
+  // 截图名 → 素材文件名。「断开连接」：中文手册用连上板子后的真实截图（scai_disconnect_zh）；英文没有连上的截图，仍用「连接」那一块（不框红框），靠图注说明
+  var SHOT = { connect: 'scai_connect', serial: 'scai_serial', disconnect: 'scai_disconnect', collect: 'scai_collect', record: 'scai_record', train: 'scai_train', deploy: 'scai_deploy', addClass: 'scai_addclass', gameSet: 'game_settings', runner: 'runner_panel', runnerPrompt: 'runner_prompt' };
+  var GKEY = { raise: 'gRaise', push: 'gPush', fist: 'gFist' };
+  function figHTML(name) {
+    var cap = function (k) { return '<figcaption><span>' + esc(T(k)) + '</span></figcaption>'; };
+    if (name === 'hero') return '<div class="hero"><div class="mage"><img src="' + img('mage_idle') + '" alt=""><img src="' + img('mage_charge') + '" alt=""><img src="' + img('mage_release') + '" alt=""></div><div class="hchips">' +
+      '<div class="hchip"><img src="' + img('hand_raise') + '" alt=""><span>' + T('gRaise') + '</span></div><div class="hchip"><img src="' + img('hand_push') + '" alt=""><span>' + T('gPush') + '</span></div><div class="hchip"><img src="' + img('hand_fist') + '" alt=""><span>' + T('gFist') + '</span></div></div></div>';
+    if (name === 'board') return '<figure class="fig boardfig"><div class="board"><div class="board-wrap"><img src="' + img('board_illu') + '" alt="XIAO ESP32S3 Sense"><i class="mark">①</i></div><div class="board-side"><img src="' + img('board_photo') + '" alt=""></div></div>' + cap('capBoard') + '</figure>';
+    if (SHOT[name]) {
+      // 采集页、训练部署、游戏设置、运行器面板是大图；其余是小截图
+      var big = (name === 'collect' || name === 'gameSet' || name === 'runner' || name === 'runnerPrompt');
+      var ck = { connect: 'capConnect', serial: 'capSerial', disconnect: 'capDisconnect', collect: 'capCollect', record: 'capRecord', train: 'capTrain', deploy: 'capDeploy', addClass: 'capAddClass', gameSet: 'capGame', runner: 'capRunner', runnerPrompt: 'capRunnerPrompt' }[name];
+      return '<figure class="fig' + (big ? ' big' : ' small') + '"><img src="' + img(SHOT[name]) + '" alt="">' + cap(ck) + '</figure>';
+    }
+    if (name === 'gest3') return '<div class="gest">' + gcard('raise') + gcard('push') + gcard('fist') + '</div>';
+    if (name === 'gestRaise') return gcard('raise');
+    if (name === 'gestPush') return gcard('push');
+    if (name === 'gestFist') return gcard('fist');
+    if (name === 'steps') return '<div class="steps">' + [1, 2, 3, 4].map(function (n) { return '<div class="step"><span class="sn">' + n + '</span><span class="st">' + T('st' + n) + '</span></div>'; }).join('') + '</div>';
+    if (name === 'take') return '<div class="take"><img src="__QR__" alt="QR"><div class="links">' + actHTML({ t: 'url', k: 'game' }) + actHTML({ t: 'url', k: 'runner' }) + '</div></div>';
+    return '';
+  }
+  function gcard(k) {
+    // 一张手势卡：小孩做这个手势的示范图 + 名字 + 在游戏里的作用
+    var role = k === 'raise' ? 'gRaiseRole' : k === 'push' ? 'gPushRole' : 'gFistRole';
+    return '<div class="gcard"><div class="pose"><img src="' + img('pose_' + k) + '" alt=""></div><span class="gname">' + T(GKEY[k]) + '</span><span class="grole">' + T(role) + '</span></div>';
+  }
+  function evHTML(kind) {
+    // 自动证据优先；没有自动证据时，学员点过「我做完了」也算
+    var e = readEv(), ok = false, tx = '', inner, did = function (k) { return !!(st.manual && st.manual[k]); };
+    var names = function (a) { return a.join(lang === 'zh' ? '、' : ', '); };
+    if (kind === 'labels') {
+      if (e.labels) return '<div class="ev ok" data-ev="labels"><span class="ic">✓</span><span class="tx">' + esc(fmt(T('evLabelsOk'), { n: e.labels.length, list: names(e.labels) })) + '</span></div>';
+      return '<div class="ev" data-ev="labels"><span class="ic">…</span><span class="tx">' + esc(T('evLabelsWait')) + '</span></div>';
+    }
+    if (kind === 1 && (st.sawCam || did('s1'))) { ok = true; tx = T('evS1Ok'); }
+    if (kind === 2) {
+      if (e.labels && e.labels.length >= 3) { ok = true; tx = fmt(T('evS2Labels'), { n: e.labels.length, list: names(e.labels) }); }
+      else if (st.deployed || did('s2')) { ok = true; tx = T('evS2Ok'); }
+    }
+    if (kind === 3 && e.result) { ok = true; tx = fmt(T('evS3Ok'), { title: e.result.title || '', wave: e.result.wave || 1, score: e.result.score || 0 }); }
+    else if (kind === 3 && did('s3')) { ok = true; tx = T('evManualOk'); }
+    if (kind === 4 && e.run) { ok = true; tx = e.run.board ? fmt(T('evS4Ok'), { list: runList(e.run) }) : T('evS4OkBtn'); }
+    else if (kind === 4 && did('s4')) { ok = true; tx = T('evManualOk'); }
+    if (ok) inner = '<span class="ic">✓</span><span class="tx">' + esc(tx) + '</span>';
+    else inner = '<span class="ic">…</span><span class="tx">' + esc(T('evManualHint')) + '</span><button class="btn" type="button" data-act="manual:s' + kind + '">' + esc(T('evManual')) + '</button>';
+    return '<div class="ev' + (ok ? ' ok' : '') + '" data-ev="s' + kind + '">' + inner + '</div>';
+  }
+  function howHTML(scr) {
+    var c = scr[lang].cards, hands = ['hand_raise', 'hand_push', 'hand_fist'], mages = ['mage_charge', 'mage_release', 'mage_idle'], i, out = '<div class="how">';
+    for (i = 0; i < 3; i++) {
+      out += '<div class="hcard"><div class="stage"><img class="m" src="' + img(mages[i]) + '" alt="">' + (i === 2 ? '<i class="ring"></i>' : '') + '<img class="h" src="' + img(hands[i]) + '" alt=""></div><span class="hn">' + esc(c[i][0]) + '</span><span class="hd">' + esc(c[i][1]) + '</span></div>';
+    }
+    return out + '</div>';
+  }
+
+  /* ===== 整屏 ===== */
+  function render() {
+    var scr = S[cur - 1], d = scr[lang], html = '', i, a, f;
+    if (scr.st != null) {
+      html += '<div class="eyebrow"><span class="chip">' + fmt(T('stage'), { n: scr.st + 1 }) + '</span><span>' + esc(T('s' + (scr.st + 1))) + '</span></div>';
+    } else if (scr.id === 1) {
+      html += '<div class="eyebrow"><span class="chip">' + T('docName') + '</span><span>' + T('hour') + '</span></div>';
+    } else {
+      html += '<div class="eyebrow"><span class="chip">' + T('docName') + '</span></div>';
+    }
+    if (scr.type === 'cover') {
+      html += figHTML('hero') + '<h1>' + esc(d.title) + '</h1>' + linesHTML(scr);
+      a = [];
+      if (resumeAt > 1) a.push({ t: 'resume' }, { t: 'start', zh: I18N[lang].startOver, en: I18N[lang].startOver });
+      else a.push({ t: 'start' });
+      html += '<div class="acts">' + a.map(function (x) { return actHTML(x, scr); }).join('') + '</div><p class="tip"><span>' + esc(T('coverTip')) + '</span></p>';
+    } else if (scr.type === 'stage') {
+      html += '<div class="center"><div class="medal">' + (scr.st + 1) + '</div></div><h1 class="center">' + esc(d.title) + '</h1>' + linesHTML(scr);
+    } else if (scr.type === 'milestone') {
+      html += '<div class="center"><div class="medal' + (passed(scr.st + 1) ? ' ok' : '') + '">' + (scr.st + 1) + '</div></div><div class="eyebrow" style="justify-content:center"><span class="chip red">' + T('milestone') + '</span><span>' + fmt(T('stage'), { n: scr.st + 1 }) + '</span></div><h1 class="center">' + fmt(T('cleared'), { n: scr.st + 1 }) + '</h1>';
+      if (scr.ev === 3) { var r = readEv().result; html += '<p class="sub center" data-sub="3">' + esc(r ? fmt(T('evS3Sub'), { title: r.title || '', wave: r.wave || 1 }) : T('s3Sub')) + '</p>'; }
+      html += linesHTML(scr);
+      if (scr.flow) html += '<p class="tip" style="margin-top:16px"><span>' + esc(T('howTitle')) + '</span></p><div class="flow">' + [1, 2, 3, 4].map(function (n) { return '<span>' + T('f' + n) + '</span>'; }).join('') + '</div>';
+    } else if (scr.type === 'how') {
+      html += '<h1>' + esc(d.title) + '</h1>' + howHTML(scr);
+    } else {
+      html += '<h1>' + esc(d.title) + '</h1>' + linesHTML(scr);
+    }
+    if (scr.figs) for (i = 0; i < scr.figs.length; i++) {
+      f = scr.figs[i]; // 数组表示一行里并排的几张图
+      html += Object.prototype.toString.call(f) === '[object Array]' ? '<div class="row">' + f.map(figHTML).join('') + '</div>' : figHTML(f);
+    }
+    if (scr.ev) html += evHTML(scr.ev);
+    html += actsHTML(scr);
+    html += stuckHTML(scr);
+    document.getElementById('app').innerHTML = html;
+    chrome();
+  }
+
+  /* ===== 页顶与页底 ===== */
+  function chrome() {
+    var i, out = '';
+    for (i = 0; i < STAGES.length; i++) {
+      var cls = 'stg' + (passed(i + 1) ? ' done' : '') + (S[cur - 1].st === i ? ' cur' : '');
+      out += '<button class="' + cls + '" type="button" data-goto="' + STAGES[i].start + '" title="' + esc(fmt(T('stage'), { n: i + 1 }) + ' · ' + T('s' + (i + 1))) + '">' + (i + 1) + '</button>';
+    }
+    document.getElementById('stages').innerHTML = out;
+    document.getElementById('brand').textContent = T('appName');
+    document.getElementById('pageNo').textContent = fmt(T('page'), { n: cur });
+    document.getElementById('btnLang').textContent = T('langBtn');
+    document.getElementById('btnReset').textContent = T('reset');
+    document.getElementById('btnPrev').textContent = T('prev');
+    document.getElementById('btnPrev').disabled = cur <= 1;
+    var nx = document.getElementById('btnNext'), scr = S[cur - 1];
+    nx.hidden = !scr.adv;
+    nx.textContent = (scr.adv === 'next' && (scr.type === 'milestone' || scr.type === 'stage' || scr.type === 'how')) ? (scr[lang].next || scr[lang].start || T('next')) : T('next');
+    document.getElementById('kbdHint').textContent = T('kbd');
+    document.getElementById('prog').style.width = (cur / TOTAL * 100) + '%';
+    document.title = T('appName') + ' · ' + T('docName');
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+  }
+
+  /* ===== 动作 ===== */
+  function snapLabels() { try { st.labSnap = localStorage.getItem('jssf_labels'); } catch (e) { st.labSnap = null; } }
+  function go(n) {
+    if (n < 1 || n > TOTAL) return;
+    if (n !== 15) st.peek = 0;
+    cur = n; save(); render(); window.scrollTo(0, 0);
+  }
+  function startNew() {
+    clearEv();
+    var keep = lang;
+    st = { lang: keep, t0: Date.now(), screen: 2, sawCam: false, deployed: false, manual: {}, peek: 0 };
+    resumeAt = 0; snapLabels(); go(2);
+  }
+  function doAct(a, n) {
+    var p = a.split(':'), t = p[0], k = p[1];
+    if (t === 'next') go(cur + 1);
+    else if (t === 'goto') go(+n);
+    else if (t === 'peek') { st.peek = cur; go(15); }
+    else if (t === 'back') { var from = st.peek || 10; st.peek = 0; go(from); }
+    else if (t === 'url') window.open(link(k), '_blank');
+    else if (t === 'confirm') { st[k] = true; save(); go(cur + 1); }
+    else if (t === 'manual') { st.manual = st.manual || {}; st.manual[k] = true; save(); render(); }
+    else if (t === 'start') startNew();
+    else if (t === 'resume') { snapLabels(); if (!st.t0) st.t0 = Date.now(); st.peek = 0; go(resumeAt); }
+  }
+  document.getElementById('app').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (b) { doAct(b.getAttribute('data-act'), b.getAttribute('data-n')); return; }
+  });
+  document.getElementById('stages').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-goto]');
+    if (b) go(+b.getAttribute('data-goto'));
+  });
+  document.getElementById('app').addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (d && d.classList && d.classList.contains('stuck')) opened[d.getAttribute('data-key')] = d.open;
+  }, true);
+  document.getElementById('btnPrev').addEventListener('click', function () { go(cur - 1); });
+  document.getElementById('btnNext').addEventListener('click', function () { doAct(S[cur - 1].adv); });
+  document.getElementById('btnLang').addEventListener('click', function () { lang = lang === 'zh' ? 'en' : 'zh'; save(); render(); });
+  document.getElementById('btnReset').addEventListener('click', function () {
+    if (!window.confirm(T('resetAsk'))) return;
+    clearEv(); st = { lang: lang }; resumeAt = 0; cur = 1; try { localStorage.removeItem(KEY); } catch (e) { /* 忽略 */ } render();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' && S[cur - 1].adv) { doAct(S[cur - 1].adv); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' && cur > 1) { go(cur - 1); e.preventDefault(); }
+  });
+
+  /* ===== 自动证据：另一个标签页写入后，这里跟着变（每秒查一次，不依赖 requestAnimationFrame） ===== */
+  var lastSig = '';
+  function refresh(force) {
+    var e = readEv(), sig = JSON.stringify([e.labels, e.result, e.run, st.sawCam, st.deployed, st.manual]);
+    if (!force && sig === lastSig) return;
+    lastSig = sig;
+    if (cur === 17 || cur === 21 || cur === 12 || cur === 6) { render(); return; }
+    var nodes = document.querySelectorAll('[data-ev="labels"]'), i;
+    for (i = 0; i < nodes.length; i++) {
+      var tmp = document.createElement('div'); tmp.innerHTML = evHTML('labels');
+      nodes[i].parentNode.replaceChild(tmp.firstChild, nodes[i]);
+    }
+    chrome();
+  }
+  setInterval(function () { refresh(false); }, 1000);
+  window.addEventListener('storage', function () { refresh(true); });
+  window.addEventListener('pageshow', function () { refresh(true); });
+
+  // 供回归脚本检查
+  window.__hb = { S: S, STAGES: STAGES, I18N: I18N, go: go, state: function () { return st; }, lang: function () { return lang; }, readEv: readEv, passed: passed };
+
+  snapLabels(); render(); refresh(true);
+})();
+</script>
+</body>
+</html>

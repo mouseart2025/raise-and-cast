@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>举手施法 · 手势运行器</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #07091a; color: #eef0ff; overflow: hidden;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; -webkit-user-select: none; user-select: none; }
+  * { box-sizing: border-box; }
+  body { display: flex; flex-direction: column; }
+  .top { height: 60px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 14px;
+    border-bottom: 1px solid rgba(255,255,255,.1); background: rgba(10,12,30,.85); }
+  .brand { font-weight: 700; font-size: 17px; letter-spacing: .04em; white-space: nowrap; }
+  .brand b { color: #f3d230; }
+  .brand small { font-weight: 400; color: rgba(238,240,255,.55); margin-left: 8px; font-size: 12px; }
+  .lights { display: flex; gap: 6px; }
+  .light { padding: 5px 11px; border-radius: 999px; font-size: 12px; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.05); color: rgba(238,240,255,.62); transition: background .12s, color .12s; white-space: nowrap; }
+  .light.on { background: #f3d230; color: #1a1500; border-color: #f3d230; box-shadow: 0 0 18px rgba(243,210,48,.55); }
+  .light.l-none.on { background: rgba(238,240,255,.88); color: #1a1500; border-color: transparent; box-shadow: none; }
+  .seen { font-size: 13px; color: rgba(238,240,255,.8); white-space: nowrap; }
+  .seen b { color: #f3d230; }
+  .seen.dim b { color: rgba(238,240,255,.7); }
+  .spacer { flex: 1; }
+  .btn { font: inherit; font-size: 14px; padding: 8px 16px; border-radius: 999px; border: 0; cursor: pointer;
+    background: #f3d230; color: #1a1500; font-weight: 700; box-shadow: 0 4px 0 #8a6a00; white-space: nowrap; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #8a6a00; }
+  .btn.ghost { background: rgba(255,255,255,.08); color: #eef0ff; box-shadow: none; border: 1px solid rgba(255,255,255,.28); font-weight: 400; }
+  .btn.sm { font-size: 12px; padding: 6px 12px; }
+  .wrap { flex: 1; display: grid; grid-template-columns: 1fr 372px; min-height: 0; }
+  .stage-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .stage-head { height: 34px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+    font-size: 12px; color: rgba(238,240,255,.6); }
+  .stage { flex: 1; position: relative; margin: 0 10px 10px; border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.12); background: #0b0e24; }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    text-align: center; padding: 24px; background: radial-gradient(ellipse at 50% 30%, #1b2052, #0b0e24); }
+  .empty[hidden] { display: none; }
+  .empty h2 { margin: 0 0 8px; font-size: 28px; color: #f3d230; text-shadow: 0 0 30px rgba(243,210,48,.4); }
+  .empty p { margin: 0; font-size: 15px; color: rgba(238,240,255,.82); line-height: 1.7; }
+  .side { border-left: 1px solid rgba(255,255,255,.1); overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .card { padding: 11px 12px; border-radius: 14px; background: rgba(10,12,30,.78); border: 1px solid rgba(255,255,255,.12); font-size: 12px; }
+  .card h3 { margin: 0 0 8px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .card h3 .n { width: 20px; height: 20px; flex: none; border-radius: 50%; background: #f3d230; color: #1a1500;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+  .row { display: flex; gap: 6px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+  .row label { color: rgba(238,240,255,.7); flex: none; }
+  input[type=text], input[type=number] { font: inherit; font-size: 12px; padding: 6px 8px; border-radius: 8px; min-width: 0;
+    border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.35); color: #fff; outline: none; }
+  input[type=text] { flex: 1; width: 100%; }
+  input[type=number] { width: 62px; }
+  input:focus, textarea:focus { border-color: #f3d230; }
+  textarea { width: 100%; font: inherit; font-size: 12px; line-height: 1.55; padding: 8px 10px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.35); color: #fff; outline: none; resize: vertical;
+    -webkit-user-select: text; user-select: text; }
+  textarea.code { min-height: 96px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  textarea.preview { min-height: 150px; color: rgba(238,240,255,.82); background: rgba(0,0,0,.25); }
+  .muted { color: rgba(238,240,255,.6); line-height: 1.6; }
+  .ok { color: #9be38a; }
+  .err { display: none; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,80,80,.12);
+    border: 1px solid rgba(255,120,120,.5); color: #ffd0d0; white-space: pre-wrap; word-break: break-word; max-height: 110px; overflow: auto;
+    -webkit-user-select: text; user-select: text; }
+  .err.show { display: block; }
+  .tests { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tbtn { font: inherit; font-size: 14px; padding: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.06); color: #eef0ff; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+  .tbtn.on { background: rgba(243,210,48,.3); border-color: #f3d230; color: #fff; }
+  details summary { cursor: pointer; font-size: 12px; color: rgba(238,240,255,.78); }
+  .log { margin: 6px 0 0; padding: 8px; font-size: 11px; line-height: 1.5; color: rgba(238,240,255,.72); background: #0b0e24;
+    border-radius: 8px; max-height: 110px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+    -webkit-user-select: text; user-select: text; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .status { margin-top: 6px; font-size: 12px; color: rgba(238,240,255,.78); line-height: 1.5; }
+  @media (max-width: 900px) {
+    html, body { overflow: auto; } body { height: auto; min-height: 100%; }
+    .wrap { grid-template-columns: 1fr; } .stage-col { height: 62vh; } .side { border-left: 0; border-top: 1px solid rgba(255,255,255,.1); }
+    .top { height: auto; flex-wrap: wrap; padding: 8px 12px; } .spacer { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>✦</b> <span data-i18n="brand">手势运行器</span><small data-i18n="brandSub">举手施法 · 高级玩法</small></div>
+  <div class="lights">
+    <span class="light" id="ltCharge" data-i18n="lCharge">举手</span>
+    <span class="light" id="ltRelease" data-i18n="lRelease">推掌</span>
+    <span class="light" id="ltBlock" data-i18n="lBlock">握拳</span>
+    <span class="light l-none" id="ltNone" data-i18n="lNone">没看见手</span>
+  </div>
+  <div class="seen dim" id="seen"><span data-i18n="seenIdle">它看到：还没连接板子</span></div>
+  <div class="spacer"></div>
+  <div class="status" id="serialSt" style="margin:0"></div>
+  <button class="btn" id="btnSerial" data-i18n="btnSerial">连接板子</button>
+  <button class="btn ghost" id="btnLang">EN</button>
+</header>
+<main class="wrap">
+  <section class="stage-col">
+    <div class="stage-head"><span data-i18n="yourGame">你的游戏</span><span>
+      <span id="stageHint" data-i18n="hintNoBoard">连接板子，或用右边的按钮测试手势</span> ·
+      <a href="#" id="btnFull" style="color:#f3d230" data-i18n="fullscreen">全屏</a></span></div>
+    <div class="stage" id="stage">
+      <iframe id="frame" title="game"></iframe>
+      <div class="empty" id="empty">
+        <h2 data-i18n="emptyTitle">这里运行你做的游戏</h2>
+        <p data-i18n="empty1">① 复制右边的提示词，交给你常用的 AI</p>
+        <p data-i18n="empty2">② 把 AI 给出的代码粘贴到右边，点「运行」</p>
+        <p data-i18n="empty3">③ 连接板子，用你的手势来玩</p>
+      </div>
+    </div>
+  </section>
+  <aside class="side">
+    <div class="card">
+      <h3><span class="n">1</span><span data-i18n="s1Title">复制提示词，交给 AI</span></h3>
+      <div class="row"><label data-i18n="playLabel">玩法</label><input type="text" id="inPlay" data-ph="playPH"></div>
+      <div class="row"><label data-i18n="lookLabel">画面</label><input type="text" id="inLook" data-ph="lookPH"></div>
+      <textarea class="preview" id="promptView" readonly spellcheck="false" style="margin-top:8px"></textarea>
+      <div class="row"><button class="btn sm" id="btnCopyPrompt" data-i18n="copyPrompt">复制提示词</button><span class="ok" id="copyMsg"></span></div>
+    </div>
+    <div class="card">
+      <h3><span class="n">2</span><span data-i18n="s2Title">运行你的游戏</span></h3>
+      <textarea class="code" id="codeIn" spellcheck="false" data-ph="codePH"></textarea>
+      <div class="err" id="errBox"></div>
+      <div class="row">
+        <button class="btn sm" id="btnRun" data-i18n="run">运行</button>
+        <button class="btn ghost sm" id="btnFile" data-i18n="openFile">打开文件</button>
+        <button class="btn ghost sm" id="btnDemo" data-i18n="loadDemo">载入示例</button>
+        <button class="btn ghost sm" id="btnClear" data-i18n="clear">清空</button>
+        <input type="file" id="fileIn" accept=".html,.htm,text/html" hidden>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="n">3</span><span data-i18n="s3Title">试一试手势</span></h3>
+      <div class="muted" data-i18n="s3Hint">没有板子也能测：举手和握拳按住不放，推掌和没看见手点一下。</div>
+      <div class="row tests">
+        <button class="tbtn" id="tCharge" data-i18n="lCharge">举手</button>
+        <button class="tbtn" id="tRelease" data-i18n="lRelease">推掌</button>
+        <button class="tbtn" id="tBlock" data-i18n="lBlock">握拳</button>
+        <button class="tbtn" id="tNone" data-i18n="lNone">没看见手</button>
+      </div>
+    </div>
+    <div class="card">
+      <details id="detLog"><summary data-i18n="logTitle">识别记录</summary>
+        <pre class="log" id="logBox"></pre>
+        <div class="row"><button class="btn ghost sm" id="btnCopyLog" data-i18n="copyLog">复制日志</button></div>
+      </details>
+      <details style="margin-top:6px" id="detSet"><summary data-i18n="setTitle">高级设置</summary>
+        <div class="muted" data-i18n="setHint">填板子里模型的类别名或序号。板子的类别顺序会显示在识别记录里。</div>
+        <div class="row"><label data-i18n="setCharge">举手类别</label><input type="text" id="setCharge"></div>
+        <div class="row"><label data-i18n="setRelease">推掌类别</label><input type="text" id="setRelease"></div>
+        <div class="row"><label data-i18n="setBlock">握拳类别</label><input type="text" id="setBlock"></div>
+        <div class="row"><label data-i18n="setWeak">举手犹豫线</label><input type="number" id="setWeak" step="0.05" min="0" max="1">
+          <label data-i18n="setRel">推掌最低把握</label><input type="number" id="setRel" step="0.05" min="0" max="1"></div>
+        <div class="row"><label data-i18n="setMargin">推掌高出举手</label><input type="number" id="setMargin" step="0.01" min="0" max="1"></div>
+      </details>
+    </div>
+  </aside>
+</main>
+
+<!-- 给 AI 的提示词模板：中文 -->
+<script type="text/plain" id="tplZh">请帮我做一个用「手势」控制的网页小游戏，要求：
+1. 生成一个完整的 HTML 文件，只用原生 HTML、CSS、JavaScript，不引用外部图片、字体和库。
+2. 不使用键盘和鼠标操作。手势数据通过监听 window 的 message 事件获得，写法如下：
+window.addEventListener('message', (e) => {
+  const g = e.data;
+  if (!g || g.type !== 'gesture') return;
+  // g.name 是 'charge'（举着手）、'release'（推掌）、'block'（握拳）、'none'（没看见手）
+  // g.score 是 0 到 1 的把握
+});
+3. 举着手（charge）和握拳（block）期间，大约每 0.5 秒会重复收到一次，请当作「现在正保持这个手势」来用，不要每收到一次就切换一次状态；推掌（release）每推一次只收到一次；看不到手时收到 none。
+4. 玩法：{play}
+5. 画面：{look}。画面要自适应窗口大小。
+6. 如果用了声音，请在第一次收到手势或第一次点击时再开始播放。</script>
+
+<!-- 给 AI 的提示词模板：英文 -->
+<script type="text/plain" id="tplEn">Please make a small web game controlled by "hand gestures":
+1. Generate one complete HTML file using only vanilla HTML, CSS and JavaScript. Do not reference external images, fonts or libraries.
+2. Do not use the keyboard or mouse. Gesture data arrives through the window "message" event like this:
+window.addEventListener('message', (e) => {
+  const g = e.data;
+  if (!g || g.type !== 'gesture') return;
+  // g.name is 'charge' (raised hand), 'release' (pushing palm), 'block' (clenched fist) or 'none' (no hand seen)
+  // g.score is the confidence from 0 to 1
+});
+3. While the hand is raised (charge) or the fist is clenched (block), the same message repeats about every 0.5 seconds. Treat it as "this gesture is being held now" and do not toggle state on every message. A palm push (release) arrives once per push. When no hand is visible you receive none.
+4. Gameplay: {play}
+5. Look: {look}. The game must fit any window size.
+6. If you use sound, start audio only after the first gesture message or the first click.</script>
+
+<!-- 示例游戏：演示怎样接收手势消息 -->
+<script type="text/plain" id="demoSrc"><!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>示例 · 星夜守卫</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0b0e24;font-family:"PingFang SC","Microsoft YaHei",sans-serif}canvas{display:block;width:100%;height:100%}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+(function(){
+var cv=document.getElementById('c'),g=cv.getContext('2d'),W=0,H=0;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
+var S={score:0,hearts:3,over:false,charge:false,block:false,power:0,shield:100,rocks:[],beams:[],pops:[],stars:[],seen:'none',seenScore:0,spawn:1,time:0};
+var NAME={charge:'举手',release:'推掌',block:'握拳',none:'没看见手'};
+var i;for(i=0;i<80;i++)S.stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.5+.3,p:Math.random()*6.28,s:Math.random()*.5+.2});
+// 手势消息：{ type: 'gesture', name: 'charge' | 'release' | 'block' | 'none', score: 0~1 }
+addEventListener('message',function(e){var m=e.data;if(!m||m.type!=='gesture')return;S.seen=m.name;S.seenScore=m.score;
+  if(m.name==='charge'){S.charge=true;S.block=false}
+  else if(m.name==='block'){S.block=true;S.charge=false}
+  else if(m.name==='none'){S.charge=false;S.block=false}
+  else if(m.name==='release'){fire()}});
+function pop(x,y,txt,col){S.pops.push({x:x,y:y,txt:txt,col:col||'#f3d230',t:0})}
+function fire(){if(S.over){restart();return}
+  if(S.power<0.15){pop(W/2,H-130,'先举手蓄力 · raise your hand first','#eef0ff');return}
+  var w=34+S.power*120,hit=0,k;
+  S.beams.push({t:0,p:S.power});
+  for(k=S.rocks.length-1;k>=0;k--){var r=S.rocks[k];if(Math.abs(r.x-W/2)<w/2+r.r&&r.y>-10){S.rocks.splice(k,1);hit++;S.score+=10;pop(r.x,r.y,'+10')}}
+  if(hit)pop(W/2,H/2-40,hit>1?'一击 '+hit+' 颗！':'击碎！');S.power=0;S.charge=false}
+function restart(){S.score=0;S.hearts=3;S.over=false;S.rocks.length=0;S.beams.length=0;S.pops.length=0;S.power=0;S.shield=100}
+function step(dt){S.time+=dt;var k,r;
+  if(S.charge)S.power=Math.min(1,S.power+dt/1.5);
+  var guarding=S.block&&S.shield>1;
+  if(guarding)S.shield=Math.max(0,S.shield-dt*38);else S.shield=Math.min(100,S.shield+dt*22);
+  S.spawn-=dt;
+  if(!S.over&&S.spawn<=0){S.spawn=Math.max(.45,1.2-S.score/400);S.rocks.push({x:40+Math.random()*(W-80),y:-30,r:16+Math.random()*14,v:70+Math.random()*50+Math.min(160,S.score*.5),a:Math.random()*6.28,va:(Math.random()-.5)*2})}
+  for(k=S.rocks.length-1;k>=0;k--){r=S.rocks[k];r.y+=r.v*dt;r.a+=r.va*dt;
+    if(r.y>H-70){S.rocks.splice(k,1);if(guarding)pop(r.x,H-130,'挡住了','#7fe3ff');else if(!S.over){S.hearts--;pop(r.x,H-130,'-1','#ff7b7b');if(S.hearts<=0)S.over=true}}}
+  for(k=S.beams.length-1;k>=0;k--){S.beams[k].t+=dt;if(S.beams[k].t>.3)S.beams.splice(k,1)}
+  for(k=S.pops.length-1;k>=0;k--){r=S.pops[k];r.t+=dt;r.y-=40*dt;if(r.t>1.1)S.pops.splice(k,1)}}
+var lastDraw=0;
+function draw(){lastDraw=performance.now();var k,r,s,x=W/2,gy=H-84,guarding=S.block&&S.shield>1;
+  var grd=g.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#171d4f');grd.addColorStop(1,'#0b0e24');g.fillStyle=grd;g.fillRect(0,0,W,H);
+  for(k=0;k<S.stars.length;k++){s=S.stars[k];g.globalAlpha=.3+.7*Math.abs(Math.sin(S.time*s.s+s.p));g.fillStyle='#fff';g.beginPath();g.arc(s.x*W,s.y*H,s.r,0,6.28);g.fill()}g.globalAlpha=1;
+  for(k=S.beams.length-1;k>=0;k--){var b=S.beams[k],a=1-b.t/.3,w=(34+b.p*120)*(.6+.4*a);var bg=g.createLinearGradient(x-w/2,0,x+w/2,0);bg.addColorStop(0,'rgba(243,210,48,0)');bg.addColorStop(.5,'rgba(255,236,140,'+(.85*a)+')');bg.addColorStop(1,'rgba(243,210,48,0)');g.fillStyle=bg;g.fillRect(x-w/2,0,w,gy)}
+  g.save();g.shadowColor='#f3d230';g.shadowBlur=30;g.fillStyle='#f3d230';g.beginPath();g.arc(x,gy,22,0,6.28);g.fill();g.restore();
+  g.strokeStyle='rgba(243,210,48,.95)';g.lineWidth=4;g.beginPath();g.arc(x,gy,30+S.power*46,0,6.28);g.stroke();
+  g.strokeStyle='rgba(238,240,255,.18)';g.lineWidth=1;g.beginPath();g.arc(x,gy,80,0,6.28);g.stroke();
+  if(guarding){g.save();g.strokeStyle='rgba(127,227,255,.95)';g.fillStyle='rgba(127,227,255,.14)';g.lineWidth=3;g.shadowColor='#7fe3ff';g.shadowBlur=22;g.beginPath();g.arc(x,gy,150,Math.PI,0);g.closePath();g.fill();g.stroke();g.restore()}
+  for(k=0;k<S.rocks.length;k++){r=S.rocks[k];g.save();g.translate(r.x,r.y);g.rotate(r.a);g.beginPath();for(var j=0;j<6;j++){var an=j/6*6.28,rr=r.r*(j%2?.82:1);if(j)g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr);else g.moveTo(rr,0)}g.closePath();g.fillStyle='#4a3a6e';g.strokeStyle='#a995e6';g.lineWidth=2;g.shadowColor='#a995e6';g.shadowBlur=14;g.fill();g.stroke();g.restore()}
+  g.textAlign='center';g.font='bold 20px sans-serif';
+  for(k=0;k<S.pops.length;k++){r=S.pops[k];g.globalAlpha=Math.max(0,1-r.t/1.1);g.fillStyle=r.col;g.fillText(r.txt,r.x,r.y)}g.globalAlpha=1;
+  g.textAlign='left';g.font='bold 22px sans-serif';g.fillStyle='#fff';g.fillText('得分 '+S.score,20,36);
+  g.font='20px sans-serif';for(k=0;k<3;k++){g.fillStyle=k<S.hearts?'#ff6b7a':'rgba(238,240,255,.2)';g.fillText('♥',96+k*24,36)}
+  g.fillStyle='rgba(238,240,255,.22)';g.fillRect(20,48,120,8);g.fillStyle='#7fe3ff';g.fillRect(20,48,120*S.shield/100,8);
+  g.textAlign='right';g.font='15px sans-serif';g.fillStyle='rgba(238,240,255,.78)';g.fillText('现在：'+NAME[S.seen]+(S.seenScore?' '+Math.round(S.seenScore*100)+'%':''),W-20,36);
+  g.textAlign='center';
+  if(S.time<5&&!S.over){g.font='bold 26px sans-serif';g.fillStyle='#f3d230';g.fillText('举手蓄力 · 推掌发射 · 握拳护盾',x,H/2-40);g.font='14px sans-serif';g.fillStyle='rgba(238,240,255,.7)';g.fillText('hold your hand up to charge · push to fire · clench your fist to guard',x,H/2-8)}
+  if(S.over){g.fillStyle='rgba(7,9,26,.72)';g.fillRect(0,0,W,H);g.font='bold 40px sans-serif';g.fillStyle='#f3d230';g.fillText('星星守住了 '+S.score+' 分',x,H/2-20);g.font='20px sans-serif';g.fillStyle='#eef0ff';g.fillText('推掌再来一局 · push to restart',x,H/2+28)}}
+var last=0;function loop(ts){var dt=Math.min(.05,((ts-last)||16)/1000);last=ts;step(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+setInterval(function(){if(performance.now()-lastDraw>140){step(.05);draw()}},100);
+window.__demo=S;
+})();
+<\/script></body></html></script>
+
+<script>
+(function () {
+  const el = (id) => document.getElementById(id);
+  const frame = el('frame');
+  const NAMES = { charge: { zh: '举手', en: 'Raise' }, release: { zh: '推掌', en: 'Push' }, block: { zh: '握拳', en: 'Fist' }, none: { zh: '没看见手', en: 'No hand' } };
+  const I18N = {
+    zh: { brand: '手势运行器', brandSub: '举手施法 · 高级玩法', lCharge: '举手', lRelease: '推掌', lBlock: '握拳', lNone: '没看见手',
+      seenIdle: '它看到：还没连接板子', seenNone: '它看到：没看见手', seenTest: '测试：', seen: '它看到：', seenScore: '把握',
+      btnSerial: '连接板子', btnDisconnect: '断开板子', yourGame: '你的游戏', hintNoBoard: '连接板子，或用右边的按钮测试手势', hintBoard: '手势会实时传进来', fullscreen: '全屏',
+      emptyTitle: '这里运行你做的游戏', empty1: '① 复制右边的提示词，交给你常用的 AI', empty2: '② 把 AI 给出的代码粘贴到右边，点「运行」', empty3: '③ 连接板子，用你的手势来玩',
+      s1Title: '复制提示词，交给 AI', playLabel: '玩法', lookLabel: '画面', playPH: '例如：举着手蓄力，推掌发射，握拳护盾', lookPH: '例如：星空，色彩鲜艳，简洁可爱',
+      copyPrompt: '复制提示词', copied: '已复制，去粘给 AI 吧', copyFail: '复制失败，请手动全选复制',
+      s2Title: '运行你的游戏', codePH: '把 AI 给出的代码粘贴到这里。整段粘贴即可，带着 ``` 也可以。', run: '运行', openFile: '打开文件', loadDemo: '载入示例', clear: '清空',
+      s3Title: '试一试手势', s3Hint: '没有板子也能测：举手和握拳按住不放，推掌和没看见手点一下。',
+      errTitle: '游戏出错了：', copyFix: '复制修改请求', fixReq: '我的游戏运行时出现错误：{msg}。请修复这个错误，并给出完整的 HTML 文件。',
+      logTitle: '识别记录', copyLog: '复制日志', logLabels: '板子的类别顺序：', logSkip: '  → 推掌连续出现，只发一次',
+      setTitle: '高级设置', setHint: '填板子里模型的类别名或序号。板子的类别顺序会显示在识别记录里。', setCharge: '举手类别', setRelease: '推掌类别', setBlock: '握拳类别',
+      setWeak: '举手犹豫线', setRel: '推掌最低把握', setMargin: '推掌高出举手',
+      stNoSerial: '这个浏览器不支持串口，请用 Chrome 或 Edge 打开', stPick: '请在弹窗里选择板子…', stWait: '已连接，等板子开口…（板子若在重启，约 8 秒）',
+      stQuiet: '板子没回应。请先在 SenseCraft AI 里断开板子，再重新连接', stLost: '连接中断（板子可能重启了），请重新连接', stFail: '未连接：',
+      demoName: '示例 · 星夜守卫', runOk: '已运行' },
+    en: { brand: 'Gesture Runner', brandSub: 'Cast With Your Hand · Advanced', lCharge: 'Raise', lRelease: 'Push', lBlock: 'Fist', lNone: 'No hand',
+      seenIdle: 'Sees: board not connected', seenNone: 'Sees: no hand', seenTest: 'Test: ', seen: 'Sees: ', seenScore: 'confidence',
+      btnSerial: 'Connect board', btnDisconnect: 'Disconnect', yourGame: 'Your game', hintNoBoard: 'Connect the board, or test with the buttons on the right', hintBoard: 'Gestures arrive live', fullscreen: 'Full screen',
+      emptyTitle: 'Your game runs here', empty1: '1. Copy the prompt on the right and give it to your AI', empty2: '2. Paste the code from your AI on the right and click Run', empty3: '3. Connect the board and play with your gestures',
+      s1Title: 'Copy the prompt for your AI', playLabel: 'Gameplay', lookLabel: 'Look', playPH: 'e.g. hold to charge, push to fire, fist to guard', lookPH: 'e.g. starry sky, bright colors, simple and cute',
+      copyPrompt: 'Copy prompt', copied: 'Copied. Paste it into your AI.', copyFail: 'Copy failed. Select and copy manually.',
+      s2Title: 'Run your game', codePH: 'Paste the code from your AI here. Paste everything; ``` fences are fine.', run: 'Run', openFile: 'Open file', loadDemo: 'Load example', clear: 'Clear',
+      s3Title: 'Try the gestures', s3Hint: 'No board needed: hold Raise or Fist, tap Push or No hand.',
+      errTitle: 'The game hit an error: ', copyFix: 'Copy fix request', fixReq: 'My game hit this runtime error: {msg}. Please fix it and give me the complete HTML file again.',
+      logTitle: 'Recognition log', copyLog: 'Copy log', logLabels: 'Class order from the board: ', logSkip: '  → push repeated, sent once',
+      setTitle: 'Advanced', setHint: 'Class name or index of the model on your board. The class order shows in the log.', setCharge: 'Raise class', setRelease: 'Push class', setBlock: 'Fist class',
+      setWeak: 'Raise weak line', setRel: 'Min push score', setMargin: 'Push margin',
+      stNoSerial: 'This browser has no serial support. Use Chrome or Edge.', stPick: 'Pick the board in the pop-up…', stWait: 'Connected, waiting for the board… (about 8 s if it is rebooting)',
+      stQuiet: 'No answer from the board. Disconnect it in SenseCraft AI first, then reconnect.', stLost: 'Connection lost (the board may have rebooted). Reconnect.', stFail: 'Not connected: ',
+      demoName: 'Example · Star Night Guard', runOk: 'Running' }
+  };
+  let lang = localStorage.getItem('runner_lang') || (/[?&]lang=en\b/.test(location.search) ? 'en' : 'zh');
+  const t = (k) => (I18N[lang][k] ?? I18N.zh[k] ?? k);
+  function applyLang() {
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.dataset.i18n); });
+    document.querySelectorAll('[data-ph]').forEach((n) => { n.placeholder = t(n.dataset.ph); });
+    el('btnLang').textContent = lang === 'zh' ? 'EN' : '中文';
+    document.title = t('brand') + ' · ' + (lang === 'en' ? 'Cast With Your Hand' : '举手施法');
+    renderPrompt();
+  }
+  el('btnLang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; try { localStorage.setItem('runner_lang', lang); } catch (e) { /* 忽略 */ } applyLang(); });
+
+  /* ===== 提示词 ===== */
+  const DEF = { zh: { play: '举着手蓄力，推掌发射，握拳护盾', look: '星空，色彩鲜艳，简洁可爱' }, en: { play: 'hold your hand up to charge, push your palm to fire, clench your fist to guard', look: 'starry sky, bright colors, simple and cute' } };
+  const tpl = () => el(lang === 'en' ? 'tplEn' : 'tplZh').textContent.trim();
+  function renderPrompt() {
+    const d = DEF[lang];
+    el('promptView').value = tpl().replace('{play}', el('inPlay').value.trim() || d.play).replace('{look}', el('inLook').value.trim() || d.look);
+  }
+  el('inPlay').addEventListener('input', renderPrompt); el('inLook').addEventListener('input', renderPrompt);
+  function copyText(text, okEl, okMsg) {
+    const done = () => { if (okEl) { okEl.textContent = okMsg; setTimeout(() => { okEl.textContent = ''; }, 2200); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, () => fallback());
+    } else fallback();
+    function fallback() {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* 忽略 */ }
+      ta.remove(); if (okEl) okEl.textContent = ok ? okMsg : t('copyFail'); if (ok) setTimeout(() => { okEl.textContent = ''; }, 2200);
+    }
+  }
+  el('btnCopyPrompt').addEventListener('click', () => { renderPrompt(); copyText(el('promptView').value, el('copyMsg'), t('copied')); });
+
+  /* ===== 设置 ===== */
+  let SET = { charge: 'charge', release: 'release', block: 'block', weak: 0.55, rel: 0.45, margin: 0.12 };
+  try { Object.assign(SET, JSON.parse(localStorage.getItem('runner_set') || '{}') || {}); } catch (e) { /* 忽略 */ }
+  function bindSet(id, key, num) { const n = el(id); n.value = SET[key]; n.addEventListener('input', () => { SET[key] = num ? (parseFloat(n.value) || 0) : n.value.trim(); try { localStorage.setItem('runner_set', JSON.stringify(SET)); } catch (e) { /* 忽略 */ } }); }
+  bindSet('setCharge', 'charge'); bindSet('setRelease', 'release'); bindSet('setBlock', 'block');
+  bindSet('setWeak', 'weak', true); bindSet('setRel', 'rel', true); bindSet('setMargin', 'margin', true);
+
+  /* ===== 识别记录 ===== */
+  const logs = [];
+  function log(s) { logs.push(s); if (logs.length > 60) logs.shift(); el('logBox').textContent = logs.join('\n'); el('logBox').scrollTop = 1e6; }
+  el('btnCopyLog').addEventListener('click', () => copyText(logs.join('\n'), null, ''));
+
+  /* ===== 把手势发给学员的游戏 ===== */
+  // 每次识别发一条消息：{ type: 'gesture', name: 'charge' | 'release' | 'block' | 'none', score: 0~1 }
+  let loaded = false, cur = 'none', lastEmit = '', lastEmitT = 0, lastScore = 0;
+  function lights(name) {
+    [['charge', 'ltCharge'], ['release', 'ltRelease'], ['block', 'ltBlock'], ['none', 'ltNone']].forEach(([k, id]) => el(id).classList.toggle('on', k === name));
+  }
+  function showSeen(name, score, isTest) {
+    const s = el('seen'); s.classList.remove('dim');
+    if (name === 'none') s.innerHTML = t('seenNone');
+    else s.innerHTML = (isTest ? t('seenTest') : t('seen')) + '<b>' + NAMES[name][lang] + '</b> · ' + t('seenScore') + ' ' + Math.round(score * 100) + '%';
+  }
+  function post(name, score, isTest, repeat) {
+    if (!loaded) return;
+    try { frame.contentWindow.postMessage({ type: 'gesture', name, score: Math.round(score * 100) / 100 }, '*'); } catch (e) { /* 忽略 */ }
+    if (!repeat) markRun(name, isTest);                                                // 补发的不记
+  }
+  function emit(name, score, isTest) {
+    const now = performance.now();
+    if (name === lastEmit && name !== 'none' && now - lastEmitT < 250) return; // 同一种保持的手势，短时间内不重复发
+    lastEmit = name; lastEmitT = now; if (name !== 'release') { cur = name; lastScore = score; }
+    lights(name); showSeen(name, score, isTest);
+    post(name, score, isTest);
+  }
+  // 学员自己的游戏每收到一次手势，记一笔给学员手册看（手册只读）。按住时的补发不记，所以次数不会虚高。
+  // 按钮测试也记，但 board 记为 false；板子来的手势 board 记为 true。每次打开运行器从头记。
+  let run = null;
+  function markRun(name, isTest) {
+    if (name === 'none') return;
+    try {
+      if (!run) run = { t: Date.now(), n: 0, last: '', board: false, cnt: { charge: 0, release: 0, block: 0 } };
+      run.t = Date.now(); run.n += 1; run.last = name;
+      if (!isTest) run.board = true;
+      run.cnt[name] = (run.cnt[name] || 0) + 1;
+      localStorage.setItem('runner_run', JSON.stringify(run));
+    } catch (e) { /* 忽略 */ }
+  }
+  function onDecision(d, isTest) {
+    if (d.name === 'hold') { emit(cur, d.score, isTest); return; }          // 分不清时保持现状
+    if (d.name === 'release') {
+      if (lastEmit === 'release') { log(t('logSkip')); return; }            // 推掌只发一次
+      cur = 'none'; emit('release', d.score, isTest); return;
+    }
+    emit(d.name, d.score, isTest);
+  }
+  // 板子每秒只认两次。保持中的手势每 0.1 秒补发一次，学员的游戏就能收到稳定的节奏，不会因为消息忽快忽慢而失灵
+  setInterval(() => { if (cur === 'charge' || cur === 'block') post(cur, lastScore, false, true); }, 100);
+
+  /* ===== 板子的协议（SenseCraft AI 固件）=====
+     发「AT+INVOKE=1,1,0」让板子认一次，它先回一行确认（type 0），再回一行结果（type 1）：
+     {"type":1,"name":"INVOKE","code":0,"data":{"classes":[[分数,类别序号],...]}}
+     类别序号对应「AT+NAME?」返回的模型名里括号内的顺序，比如 (charge, release, block) */
+  function tryJson(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+  function sameRef(label, ref) {
+    const l = String(label).trim().toLowerCase(), r = String(ref || '').trim().toLowerCase();
+    if (!r) return false; if (l === r) return true;
+    return /^\d+$/.test(l) && /^\d+$/.test(r) && parseInt(l, 10) === parseInt(r, 10);
+  }
+  let labels = [];
+  const nameOf = (tg) => String(labels[tg] ?? [SET.charge, SET.release, SET.block][tg] ?? tg);
+  function scoreOf(all, want) { let v = 0; for (const k in all) if (sameRef(nameOf(k), want) && all[k] > v) v = all[k]; return v; }
+  function decide(all) {
+    const cC = scoreOf(all, SET.charge), cR = scoreOf(all, SET.release), cB = scoreOf(all, SET.block);
+    if (Math.max(cC, cR, cB) < 0.4) return { name: 'none', score: 0 };
+    if (cB >= 0.45 && cB >= cC && cB >= cR) return { name: 'block', score: cB };
+    if (cR >= SET.rel && cR - cC >= SET.margin) return { name: 'release', score: cR };
+    if (cC >= 0.4) return { name: 'charge', score: cC };
+    return { name: 'hold', score: cR };
+  }
+  function onLine(line) {
+    const j = tryJson(line); if (!j || typeof j !== 'object') return;
+    const n = String(j.name || '');
+    if (/^NAME/.test(n)) {
+      const raw = typeof j.data === 'string' ? j.data : (j.data && typeof j.data === 'object' ? JSON.stringify(j.data) : '');
+      const m = /\(([^()]*)\)/.exec(raw);
+      if (m) {
+        labels = m[1].split(',').map((x) => x.trim()).filter(Boolean); log(t('logLabels') + labels.join(', '));
+        // 这一条同时留给学员手册核对「板子里有哪几个手势」（手册只读，不写）
+        try { localStorage.setItem('jssf_labels', JSON.stringify({ t: Date.now(), labels })); } catch (e) { /* 忽略 */ }
+      }
+      return;
+    }
+    if (!/^INVOKE/.test(n) || !j.data || typeof j.data !== 'object') return;
+    const holders = [j.data].concat(Array.isArray(j.data.models) ? j.data.models : []);
+    const num = (v) => { const x = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? parseFloat(v) : NaN); return isFinite(x) ? x : NaN; };
+    const all = {}; let seen = false;
+    for (const h of holders) {
+      if (!h || typeof h !== 'object') continue;
+      if (Array.isArray(h.classes)) for (const c of h.classes) {
+        if (!Array.isArray(c)) continue;
+        const sc = num(c[0]); if (!(sc >= 0)) continue;
+        seen = true; const v = Math.min(1, sc > 1.5 ? sc / 100 : sc), k = String(c.length > 1 ? c[1] : 0);
+        if (!(all[k] >= v)) all[k] = v;
+      }
+      if (Array.isArray(h.boxes)) for (const b of h.boxes) if (Array.isArray(b) && num(b[4]) >= 0) seen = true;
+    }
+    if (!seen && Number(j.type) !== 1) return;                              // 确认回执：没有识别结果
+    lastMsg = performance.now(); gotRes = true;
+    const d = decide(all);
+    log((NAMES[d.name] ? NAMES[d.name][lang] : d.name) + ' · ' + Math.round(d.score * 100) + '%');
+    onDecision(d, false);
+  }
+
+  /* ===== 连接板子 ===== */
+  let port = null, writer = null, invokeTimer = null, lastMsg = 0, gotRes = false, lastSend = 0, everHeard = false;
+  const st = (s) => { el('serialSt').textContent = s; };
+  function stopInvoke() { if (invokeTimer) { clearInterval(invokeTimer); invokeTimer = null; } if (writer) { try { writer.releaseLock(); } catch (e) { /* 忽略 */ } writer = null; } }
+  function startInvoke() {
+    stopInvoke(); lastSend = performance.now(); gotRes = false;
+    try { writer = port.writable.getWriter(); } catch (e) { writer = null; return; }
+    const send = async (s) => { try { await writer.write(new TextEncoder().encode(s)); } catch (e) { /* 忽略 */ } };
+    send('AT+NAME?\r\n'); send('AT+INVOKE=1,1,0\r\n');
+    // 板子一回结果就马上让它再认一次（至少隔 0.2 秒）；板子不回话时每 0.6 秒催一次，超过 4 秒没声音就放慢到每 1.5 秒
+    invokeTimer = setInterval(async () => {
+      if (!port || !port.writable || !writer) return;
+      const now = performance.now(), since = now - lastSend, quiet = now - lastMsg > 4000;
+      if (since >= (quiet ? 1500 : 600) || (gotRes && since >= 200)) { gotRes = false; lastSend = now; await send('AT+INVOKE=1,1,0\r\n'); }
+    }, 60);
+  }
+  async function readSerial() {
+    const dec = new TextDecoder(); let buf = '';
+    while (port && port.readable) {
+      const reader = port.readable.getReader();
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true }).replace(/\r/g, '\n');
+          let i;
+          while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (line) { lastMsg = performance.now(); onLine(line); } }
+          if (buf.length > 4096) buf = buf.slice(-2048);
+        }
+      } catch (err) { if (port) { st(t('stLost')); } stopInvoke(); } finally { try { reader.releaseLock(); } catch (e) { /* 忽略 */ } }
+    }
+  }
+  async function disconnect() {
+    stopInvoke(); const p = port; port = null;
+    if (p) { try { await p.close(); } catch (e) { /* 忽略 */ } }
+    el('btnSerial').textContent = t('btnSerial'); el('stageHint').textContent = t('hintNoBoard');
+    const s = el('seen'); s.classList.add('dim'); s.innerHTML = '<span>' + t('seenIdle') + '</span>'; lights(''); st('');
+  }
+  el('btnSerial').addEventListener('click', async () => {
+    if (port) { await disconnect(); return; }
+    if (!('serial' in navigator)) { st(t('stNoSerial')); return; }
+    try {
+      st(t('stPick'));
+      port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      lastMsg = performance.now(); everHeard = false;
+      st(t('stWait')); el('btnSerial').textContent = t('btnDisconnect'); el('stageHint').textContent = t('hintBoard');
+      startInvoke(); readSerial();
+    } catch (err) { port = null; st(t('stFail') + (err && err.message ? err.message : err)); }
+  });
+  if ('serial' in navigator) navigator.serial.addEventListener('disconnect', (e) => { if (e.target === port) { disconnect(); st(t('stLost')); } });
+  setInterval(() => {
+    if (!port) return;
+    const quiet = performance.now() - lastMsg > 1500;
+    if (quiet && cur !== 'none') { cur = 'none'; emit('none', 0, false); }     // 板子不说话了：告诉游戏手已放下
+    if (quiet) st(everHeard ? t('stLost') : t('stQuiet'));
+    else if (!everHeard) { everHeard = true; st(''); }
+  }, 300);
+
+  /* ===== 运行学员的游戏 ===== */
+  function extract(code) {
+    let c = String(code || '').trim();
+    const fence = /```[a-zA-Z]*[ \t]*\r?\n([\s\S]*?)```/.exec(c);
+    if (fence) c = fence[1].trim();
+    const s = c.search(/<!doctype|<html[\s>]/i); if (s > 0) c = c.slice(s);
+    const e = c.lastIndexOf('</html>'); if (e >= 0) c = c.slice(0, e + 7);
+    return c.trim();
+  }
+  function buildDoc(code) {
+    let c = extract(code);
+    if (!/<html[\s>]|<head[\s>]|<body[\s>]|<!doctype/i.test(c)) {
+      c = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;overflow:hidden">' + c + '</body></html>';
+    }
+    // 在页首插一小段：把运行错误转告给运行器（写在一行里，不改变学员代码的行号）
+    const fwd = '<scr' + 'ipt>(function(){function f(k,m){try{parent.postMessage({type:"runner-error",kind:k,message:String(m)},"*")}catch(e){}}window.addEventListener("error",function(e){f("error",e.message+(e.lineno?" (line "+e.lineno+")":""))});window.addEventListener("unhandledrejection",function(e){f("error","Promise: "+e.reason)});var oe=console.error;console.error=function(){f("console",[].map.call(arguments,function(x){return String(x)}).join(" "));if(oe)oe.apply(console,arguments)};window.addEventListener("load",function(){f("load","")})})();</scr' + 'ipt>';
+    if (/<head[^>]*>/i.test(c)) return c.replace(/<head[^>]*>/i, (m) => m + fwd);
+    if (/<html[^>]*>/i.test(c)) return c.replace(/<html[^>]*>/i, (m) => m + '<head>' + fwd + '</head>');
+    return fwd + c;
+  }
+  function runCode(code, name) {
+    const doc = buildDoc(code); if (!doc) return false;
+    el('errBox').classList.remove('show'); el('errBox').textContent = '';
+    loaded = false; cur = 'none'; lastEmit = '';
+    frame.srcdoc = doc; loaded = true;
+    el('empty').hidden = true;
+    log('运行：' + name);
+    return true;
+  }
+  window.addEventListener('message', (e) => {
+    if (e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
+    if (e.data.type !== 'runner-error') return;
+    if (e.data.kind === 'load') { log('游戏已载入'); return; }
+    const msg = (e.data.kind === 'console' ? 'console.error: ' : '') + e.data.message;
+    log('游戏出错：' + msg);
+    el('errBox').textContent = t('errTitle') + msg; el('errBox').classList.add('show');
+  });
+  el('btnRun').addEventListener('click', () => { if (!el('codeIn').value.trim()) { el('codeIn').focus(); return; } runCode(el('codeIn').value, '粘贴的代码'); });
+  el('btnClear').addEventListener('click', () => { el('codeIn').value = ''; el('codeIn').focus(); });
+  el('btnDemo').addEventListener('click', () => { runCode(el('demoSrc').textContent.replace(/<\\\/script>/g, '</scr' + 'ipt>'), t('demoName')); });
+  el('btnFile').addEventListener('click', () => el('fileIn').click());
+  el('fileIn').addEventListener('change', () => {
+    const f = el('fileIn').files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => { el('codeIn').value = String(r.result); runCode(String(r.result), f.name); }; r.readAsText(f);
+  });
+  el('btnFull').addEventListener('click', (e) => { e.preventDefault(); const s = el('stage'); if (document.fullscreenElement) document.exitFullscreen(); else if (s.requestFullscreen) s.requestFullscreen(); });
+
+  /* ===== 测试按钮：举手和握拳按住不放，推掌和没看见手点一下 ===== */
+  function hold(id, name) {
+    const b = el(id);
+    const down = (e) => { e.preventDefault(); b.classList.add('on'); onDecision({ name, score: 0.9 }, true); };
+    const up = (e) => { e.preventDefault(); b.classList.remove('on'); onDecision({ name: 'none', score: 0 }, true); };
+    b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+  }
+  hold('tCharge', 'charge'); hold('tBlock', 'block');
+  el('tRelease').addEventListener('click', () => onDecision({ name: 'release', score: 0.9 }, true));
+  el('tNone').addEventListener('click', () => onDecision({ name: 'none', score: 0 }, true));
+
+  applyLang();
+  // 现场排错用：控制台里可以直接喂一行板子的输出
+  window.__runner = { onLine, onDecision, extract, buildDoc, state: () => ({ cur, lastEmit, labels: labels.slice(), loaded }) };
+})();
+</script>
+</body>
+</html>
